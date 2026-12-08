@@ -1,476 +1,276 @@
 /* ==========================================================================
-   About Us Page Styling (.about-page)
-   Pure CSS using existing design tokens & grid rules
+   About Us Page Stylesheet — K95 /studio rhythm & typography
    ========================================================================== */
 
-:root {
-  /* Content edge anchor: exactly matching the 12-column grid layout where content starts at col 5 */
-  --content-edge: calc(var(--margin, 58px) + 4 * (var(--col) + var(--gap, 28px)));
-}
-
 .about-page {
+  --section-dark: #000000;
+  --section-blue: var(--accent, #006dff);
   position: relative;
-  background-color: var(--color-bg, #222222);
-  color: var(--color-white, #ffffff);
-  min-height: 100vh;
+  width: 100%;
   min-height: 100svh;
+  background-color: var(--section-dark);
+  color: var(--color-white, #ffffff);
   overflow-x: hidden;
-  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* 1. Hero Section */
+.about-content {
+  position: relative;
+  z-index: 1;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0px, transparent 54px, #000 98px);
+  mask-image: linear-gradient(to bottom, transparent 0px, transparent 54px, #000 98px);
+}
+
+.about-page [data-theme="dark"] {
+  background-color: var(--section-dark);
+}
+
+.about-page [data-theme="blue"] {
+  background-color: var(--section-blue);
+}
+
+/* ==========================================================================
+   1. HERO
+   ========================================================================== */
 .about-hero {
   position: relative;
-  min-height: 85svh;
+  min-height: 100svh;
+  width: 100%;
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
-  padding-top: calc(18vh + 40px);
-  padding-bottom: 60px;
-  padding-inline: var(--margin, 58px);
-  box-sizing: border-box;
+  justify-content: center;
+  align-items: center;
+  padding: 0 var(--margin, 58px);
+  overflow: hidden;
 }
 
-.about-hero__title-wrap {
+.about-hero__top-meta {
+  position: absolute;
+  top: 92px;
+  left: var(--margin, 58px);
+  font-size: var(--typesize-14, 0.875em);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.85);
+  z-index: 3;
+}
+
+.about-hero__center {
+  position: relative;
   width: 100%;
-  margin-bottom: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .about-hero__title {
-  color: var(--color-white);
-  font-size: 15.5vw;
-  font-weight: 400;
-  letter-spacing: -0.01em;
-  line-height: 0.85;
-  margin: 0;
-  padding: 0;
+  font-family: var(--font-primary);
+  font-size: clamp(44px, 16.5vw, 310px);
+  font-weight: 500;
+  line-height: 0.92;
+  letter-spacing: -0.04em;
   text-transform: uppercase;
+  text-align: center;
+  color: var(--color-white, #ffffff);
+  margin: 0;
   white-space: nowrap;
+  position: relative;
+  z-index: 1;
+  user-select: none;
 }
 
-.about-hero__intro {
-  max-width: 980px;
-  margin-top: 20px;
+.about-hero__footer {
+  position: absolute;
+  bottom: 30px;
+  left: 0;
+  right: 0;
+  padding: 0 var(--margin, 58px);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: var(--typesize-14, 0.875em);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.85);
+  z-index: 3;
+}
+
+/* ==========================================================================
+   2. INTRO TEXT (Right half, left half empty)
+   ========================================================================== */
+.about-section {
+  position: relative;
+  width: 100%;
+  padding: clamp(96px, 12vw, 180px) var(--margin, 58px);
+}
+
+.about-intro__grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gap, 16px);
+}
+
+.about-intro__right {
+  grid-column: 7 / -1;
+}
+
+.about-intro__lines {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 1.1em;
 }
 
-.about-hero__intro-p {
-  font-size: clamp(20px, 2.3vw, 32px);
+.about-intro__p {
+  font-size: clamp(20px, 2vw, 32px);
   font-weight: 400;
-  line-height: 1.35;
-  letter-spacing: -0.01em;
-  color: var(--color-white);
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  color: var(--color-white, #ffffff);
   margin: 0;
 }
 
 .about-hero__taglines {
-  margin-top: 36px;
   display: flex;
   flex-wrap: wrap;
-  gap: 16px 28px;
+  gap: 10px;
+  margin-top: 36px;
 }
 
 .about-hero__tagline-pill {
-  font-size: 13px;
+  font-size: var(--typesize-14, 0.875em);
   font-weight: 500;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  padding: 8px 18px;
+  color: var(--color-white, #ffffff);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.06);
+  padding: 8px 16px;
   border-radius: 999px;
-  background: var(--color-glass, rgba(0, 0, 0, 0.14));
-  border: 1px solid var(--color-glass-border, rgba(255, 255, 255, 0.28));
-  color: var(--color-white);
-}
-
-/* Shared Micro-Label with red dot and index */
-.about-microlabel {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--color-white);
-  opacity: 0.85;
-  margin-bottom: 20px;
-}
-
-.about-microlabel__dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background-color: var(--accent, #BFD16A);
-  display: inline-block;
-}
-
-/* Shared Display Section Heading (1.5x to 2x current size) */
-.about-display-heading {
-  font-size: clamp(34px, 3.8vw, 60px);
-  font-weight: 400;
-  line-height: 1.12;
-  letter-spacing: -0.02em;
-  color: var(--color-white);
-  margin: 0 0 24px 0;
-}
-
-/* Shared Roman Numerals Style */
-.about-numeral {
-  font-variant-numeric: tabular-nums;
-  font-feature-settings: 'tnum';
-  font-size: 14px;
-  letter-spacing: 0.12em;
-  color: rgba(255, 255, 255, 0.45);
-  transition: color 0.4s ease;
-}
-
-/* Standard Section Container */
-.about-section {
-  position: relative;
-  padding: 100px var(--margin, 58px);
-  box-sizing: border-box;
-}
-
-.about-section--divider {
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-}
-
-/* 2. Positioning Statement */
-.about-statement {
-  display: grid;
-  grid-template-columns: repeat(12, 1fr);
-  column-gap: 28px;
-}
-
-.about-statement__label-col {
-  grid-column: 1 / span 3;
-}
-
-.about-statement__content-col {
-  grid-column: 5 / span 8;
-  display: flex;
-  flex-direction: column;
-}
-
-.about-statement__text {
-  font-size: clamp(24px, 2.6vw, 36px);
-  line-height: 1.4;
-  font-weight: 400;
-  letter-spacing: -0.01em;
-  margin: 0;
-  color: var(--color-white);
-}
-
-/* 3. Stats Grid (4 columns desktop, 2x2 mobile) */
-.about-stats {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 32px;
-  padding-top: 20px;
-  padding-bottom: 20px;
-}
-
-.about-stats__item {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  border-left: 1px solid rgba(255, 255, 255, 0.15);
-  padding-left: 24px;
-}
-
-.about-stats__num {
-  font-size: clamp(40px, 4.8vw, 68px);
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: -0.02em;
-  color: var(--color-white);
-}
-
-.about-stats__label {
-  font-size: 14px;
-  font-weight: 400;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  opacity: 0.7;
 }
 
 /* ==========================================================================
-   REDESIGNED SECTION 1: VALUES
-   Heading and intro statement large at the top. Below, a 3-column strip
-   across full width with thin vertical dividers, large dim numeral, title, p.
+   3, 4, 5. SERVICES PATTERN (Values, Process, FAQ)
    ========================================================================== */
-.about-values {
-  display: flex;
-  flex-direction: column;
-}
-
-.about-values__top {
-  max-width: 980px;
-  margin-bottom: 70px;
-}
-
-.about-values__intro-statement {
-  font-size: clamp(20px, 2.2vw, 30px);
-  line-height: 1.4;
-  font-weight: 400;
-  color: rgba(255, 255, 255, 0.88);
-  margin: 0;
-}
-
-.about-values__strip {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-}
-
-.about-values__column {
-  display: flex;
-  flex-direction: column;
-  padding: 48px 36px 56px 0;
-  border-right: 1px solid rgba(255, 255, 255, 0.12);
-  box-sizing: border-box;
-}
-
-.about-values__column:nth-child(2) {
-  padding-left: 36px;
-}
-
-.about-values__column:nth-child(3) {
-  padding-left: 36px;
+.about-services {
+  padding-left: 0;
   padding-right: 0;
-  border-right: none;
 }
 
-.about-values__column-numeral {
-  font-size: clamp(28px, 3.2vw, 44px);
-  font-weight: 300;
-  color: rgba(255, 255, 255, 0.22);
-  letter-spacing: 0.05em;
-  margin-bottom: 24px;
-}
-
-.about-values__column-title {
-  font-size: 20px;
+.about-services__title {
+  font-family: var(--font-primary);
+  font-size: clamp(56px, 11.5vw, 200px);
   font-weight: 500;
-  letter-spacing: 0.04em;
+  line-height: 0.9;
+  letter-spacing: -0.03em;
   text-transform: uppercase;
-  margin: 0 0 16px 0;
-  color: var(--color-white);
-}
-
-.about-values__column-body {
-  font-size: 17px;
-  line-height: 1.65;
-  color: rgba(255, 255, 255, 0.82);
+  color: var(--color-white, #ffffff);
   margin: 0;
+  padding: 0 var(--margin, 58px);
 }
 
-/* ==========================================================================
-   REDESIGNED SECTION 2: PROCESS
-   Sticky split layout: Left sticky column (5 of 12) with micro-label,
-   display heading and dynamic counter "03 / 06".
-   Right column starts at content edge, listing 6 steps with center dimming.
-   ========================================================================== */
-.about-process {
+.about-services__table {
+  margin-top: clamp(40px, 5vw, 72px);
+  padding: 0 var(--margin, 58px);
+}
+
+.about-services__row {
+  position: relative;
   display: grid;
-  grid-template-columns: repeat(12, 1fr);
-  column-gap: 28px;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gap, 16px);
   align-items: start;
+  padding-top: clamp(22px, 2.4vw, 38px);
+  padding-bottom: clamp(22px, 2.4vw, 38px);
 }
 
-.about-process__left {
-  grid-column: 1 / span 4;
-  position: sticky;
-  top: 120px;
-  padding-top: 10px;
-  display: flex;
-  flex-direction: column;
-}
-
-.about-process__counter {
-  margin-top: 36px;
-  font-size: clamp(32px, 3.8vw, 54px);
-  font-weight: 300;
-  letter-spacing: 0.04em;
-  font-variant-numeric: tabular-nums;
-  font-feature-settings: 'tnum';
-  color: rgba(255, 255, 255, 0.35);
-}
-
-.about-process__counter-current {
-  color: var(--color-white);
-  font-weight: 400;
-}
-
-.about-process__right {
-  grid-column: 5 / span 8;
-  display: flex;
-  flex-direction: column;
-}
-
-.about-process__step {
-  display: grid;
-  grid-template-columns: 50px 1fr;
-  column-gap: 24px;
-  align-items: baseline;
-  padding: 48px 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-}
-
-.about-process__step:first-child {
-  padding-top: 10px;
-  border-top: none;
-}
-
-.about-process__step:last-child {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-}
-
-.about-process__step-content {
-  display: flex;
-  flex-direction: column;
-}
-
-.about-process__step-title {
-  font-size: 22px;
-  font-weight: 500;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  margin: 0 0 14px 0;
-  color: var(--color-white);
-}
-
-.about-process__step-desc {
-  font-size: 17px;
-  line-height: 1.65;
-  color: rgba(255, 255, 255, 0.85);
-  margin: 0;
-  max-width: 680px;
-}
-
-/* ==========================================================================
-   REDESIGNED SECTION 3: FAQ (CENTERED STACK)
-   Centered block breaking away from left anchors.
-   Container: clamp(560px, 50vw, 1040px) with margin-inline: auto.
-   Left-aligned text within accordion rows.
-   ========================================================================== */
-.about-faq {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.about-faq__container {
-  width: 100%;
-  max-width: clamp(560px, 52vw, 1040px);
-  margin-inline: auto;
-  box-sizing: border-box;
-}
-
-.about-faq__header-centered {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  margin-bottom: 60px;
-}
-
-.about-faq__intro-centered {
-  font-size: 18px;
-  line-height: 1.6;
-  color: rgba(255, 255, 255, 0.82);
-  margin: 0;
-  max-width: 60ch;
-}
-
-.about-faq__list {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-}
-
-.about-faq__item {
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-}
-
-.about-faq__item:last-child {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-}
-
-/* Accordion Trigger Row */
-.about-faq__btn {
-  background: transparent;
-  border: none;
-  color: inherit;
-  font: inherit;
-  width: 100%;
-  display: grid;
-  grid-template-columns: 48px 1fr 44px;
-  align-items: baseline;
-  column-gap: 20px;
-  padding: 32px 0;
-  margin: 0;
-  cursor: pointer;
-  text-align: left;
-  outline: none;
-  position: relative;
-  transition: opacity 0.25s ease;
-}
-
-.about-faq__btn:hover {
-  opacity: 0.85;
-}
-
-.about-faq__btn:focus-visible {
-  outline: 1px solid var(--accent, #BFD16A);
-  outline-offset: 4px;
-}
-
-.about-faq__btn .about-numeral {
-  line-height: 1.4;
-}
-
-.about-faq__q {
-  font-size: 20px;
-  font-weight: 500;
-  line-height: 1.4;
-  margin: 0;
-  color: var(--color-white);
-  padding-right: 16px;
-}
-
-/* Plus/Minus Icon with two 1px lines */
-.about-faq__icon {
-  width: 44px;
-  height: 44px;
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-top: -12px;
-  margin-right: -8px;
+.about-services__line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.25);
   pointer-events: none;
 }
 
-.about-faq__arrow {
-  width: 16px;
-  height: 16px;
-  color: var(--color-white);
+.about-services__line--top {
+  top: 0;
+}
+
+.about-services__line--bottom {
+  bottom: 0;
+}
+
+.about-services__name {
+  grid-column: 1 / span 5;
+  font-size: clamp(18px, 1.6vw, 26px);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  color: var(--color-white, #ffffff);
+  margin: 0;
+}
+
+.about-services__description {
+  grid-column: 7 / -1;
+  font-size: var(--typesize-16, 1em);
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.82);
+  min-width: 0;
+}
+
+.about-services__description p {
+  margin: 0;
+}
+
+/* ==========================================================================
+   5b. FAQ ACCORDION (Same row pattern, expandable)
+   ========================================================================== */
+.about-faq__item {
   display: block;
-  transition: transform var(--faq-icon-dur, 0.35s) var(--faq-icon-ease, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
-.about-faq__item.is-open .about-faq__arrow {
+.about-faq__btn {
+  width: 100%;
+  background: transparent;
+  border: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gap, 16px);
+  align-items: center;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+}
+
+.about-faq__btn .about-services__name {
+  grid-column: 1 / span 10;
+}
+
+.about-faq__icon {
+  grid-column: 12 / 13;
+  justify-self: end;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.7);
+  transition: transform var(--faq-icon-dur, 0.3s) var(--faq-icon-ease, ease);
+}
+
+.about-faq__arrow {
+  width: 14px;
+  height: 14px;
+}
+
+.about-faq__item.is-open .about-faq__icon {
   transform: rotate(180deg);
+  color: var(--color-white, #ffffff);
 }
 
-/* Accordion Expand/Collapse Container */
 .about-faq__collapse {
   display: grid;
   grid-template-rows: 0fr;
@@ -479,270 +279,136 @@
 
 .about-faq__item.is-open .about-faq__collapse {
   grid-template-rows: 1fr;
-  transition: grid-template-rows var(--faq-open-dur, 0.5s) var(--faq-open-ease, cubic-bezier(0.22, 1, 0.36, 1));
+  transition: grid-template-rows var(--faq-open-dur, 0.45s) var(--faq-open-ease, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 .about-faq__collapse-inner {
   overflow: hidden;
-  padding-left: 68px; /* 48px numeral + 20px column-gap aligns answer directly to question text */
-  padding-right: 44px;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gap, 16px);
 }
 
 .about-faq__a {
-  font-size: 17px;
-  line-height: 1.65;
-  opacity: 0;
-  transform: translateY(var(--faq-content-y, 8px));
-  margin: 0 0 32px 0;
-  max-width: 680px;
-  color: rgba(255, 255, 255, 0.85);
-  transition: opacity var(--faq-content-dur, 0.4s) ease, transform var(--faq-content-dur, 0.4s) var(--faq-open-ease, cubic-bezier(0.22, 1, 0.36, 1));
-  visibility: hidden;
+  grid-column: 7 / -1;
+  padding-top: 18px;
+  margin: 0;
 }
 
-.about-faq__item.is-open .about-faq__a {
-  opacity: 0.85;
-  transform: translateY(0);
-  visibility: visible;
-  transition: opacity var(--faq-content-dur, 0.4s) var(--faq-content-delay, 0.08s) ease,
-              transform var(--faq-content-dur, 0.4s) var(--faq-content-delay, 0.08s) var(--faq-open-ease, cubic-bezier(0.22, 1, 0.36, 1));
-}
-
-/* 7. Closing CTA */
+/* ==========================================================================
+   6. CLOSING CTA
+   ========================================================================== */
 .about-closing {
-  position: relative;
-  padding: 120px var(--margin, 58px) 140px var(--margin, 58px);
+  padding: clamp(100px, 14vw, 200px) var(--margin, 58px);
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  align-items: flex-start;
+  gap: 32px;
 }
 
 .about-closing__heading {
-  font-size: clamp(28px, 3.5vw, 48px);
-  font-weight: 400;
-  letter-spacing: -0.01em;
-  margin: 0 0 40px 0;
-  max-width: 800px;
+  font-family: var(--font-primary);
+  font-size: clamp(32px, 5vw, 76px);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  color: var(--color-white, #ffffff);
+  max-width: 18ch;
+  margin: 0;
 }
 
 .about-closing__cta {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
   gap: 12px;
-  padding: 18px 40px;
-  background: #ffffff;
+  padding: 14px 28px;
+  border-radius: 999px;
+  background: var(--color-white, #ffffff);
   color: #000000;
-  border: none;
-  border-radius: 8px;
-  font-size: 14px;
+  font-size: var(--typesize-14, 0.875em);
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   text-decoration: none;
-  cursor: pointer;
-  transition: background 0.25s ease, color 0.25s ease, transform 0.2s ease;
+  transition: transform 0.25s ease, opacity 0.25s ease;
 }
 
 .about-closing__cta:hover {
-  background: var(--accent, #BFD16A);
-  color: #ffffff;
-}
-
-.about-closing__cta .arrow-icon {
-  font-size: 18px;
-  transition: transform 0.2s ease;
-}
-
-.about-closing__cta:hover .arrow-icon {
-  transform: translateX(4px);
+  transform: translateY(-2px);
 }
 
 /* ==========================================================================
-   RESPONSIVE LAYOUT & MEDIA QUERIES
+   7. RESPONSIVE (< 768px)
    ========================================================================== */
-@media (max-width: 1024px) {
-  .about-hero__title {
-    font-size: 16.5vw;
-  }
-
-  .about-section {
-    padding: 80px var(--margin, 36px);
-  }
-
-  .about-statement {
-    grid-template-columns: 1fr;
-    gap: 24px;
-  }
-
-  .about-statement__label-col,
-  .about-statement__content-col {
-    grid-column: 1 / -1;
-  }
-
-  .about-stats {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 24px;
-  }
-
-  /* Values 3-column stays on tablet but reduces padding */
-  .about-values__column {
-    padding: 36px 20px 44px 0;
-  }
-  .about-values__column:nth-child(2),
-  .about-values__column:nth-child(3) {
-    padding-left: 20px;
-  }
-
-  /* Process unpins on tablet */
-  .about-process {
-    grid-template-columns: 1fr;
-    gap: 40px;
-  }
-
-  .about-process__left {
-    grid-column: 1 / -1;
-    position: static;
-  }
-
-  .about-process__counter {
-    margin-top: 16px;
-    margin-bottom: 24px;
-  }
-
-  .about-process__right {
-    grid-column: 1 / -1;
-  }
-
-  .about-faq__container {
-    max-width: 100%;
-  }
-}
-
 @media (max-width: 767px) {
   .about-hero {
-    padding-top: calc(14vh + 30px);
-    padding-inline: 20px;
-    min-height: auto;
-    padding-bottom: 60px;
+    padding: 0 20px;
+  }
+
+  .about-hero__top-meta {
+    left: 20px;
+    top: 76px;
   }
 
   .about-hero__title {
-    font-size: 17vw;
-    line-height: 0.9;
+    font-size: clamp(36px, 14vw, 72px);
   }
 
-  .about-hero__intro-p {
-    font-size: 18px;
-    line-height: 1.45;
+  .about-hero__footer {
+    padding: 0 20px;
+    font-size: 11px;
   }
 
   .about-section {
-    padding: 60px 20px;
+    padding: 72px 20px;
   }
 
-  .about-statement__text {
-    font-size: 20px;
-    line-height: 1.5;
+  .about-intro__right {
+    grid-column: 1 / -1;
   }
 
-  .about-stats {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 20px;
-    padding-top: 20px;
-    padding-bottom: 20px;
-  }
-
-  .about-stats__item {
-    padding-left: 14px;
-  }
-
-  /* Values stacked on mobile */
-  .about-values__strip {
-    grid-template-columns: 1fr;
-    border-top: 1px solid rgba(255, 255, 255, 0.12);
-  }
-
-  .about-values__column {
-    padding: 36px 0;
-    border-right: none;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-  }
-
-  .about-values__column:nth-child(2),
-  .about-values__column:nth-child(3) {
+  .about-services {
     padding-left: 0;
-  }
-
-  .about-values__column:last-child {
-    border-bottom: none;
-  }
-
-  /* Process steps styling */
-  .about-process__step {
-    grid-template-columns: 36px 1fr;
-    column-gap: 16px;
-    padding: 28px 0;
-  }
-
-  .about-process__step-title {
-    font-size: 18px;
-  }
-
-  /* FAQ on Mobile */
-  .about-faq__container {
-    padding: 0;
-  }
-
-  .about-faq__intro-centered {
-    font-size: 16px;
-  }
-
-  .about-faq__btn {
-    grid-template-columns: 32px 1fr 44px;
-    column-gap: 12px;
-    padding: 24px 0;
-  }
-
-  .about-faq__q {
-    font-size: 18px;
-    padding-right: 8px;
-  }
-
-  .about-faq__collapse-inner {
-    padding-left: 44px;
     padding-right: 0;
   }
 
+  .about-services__title {
+    font-size: clamp(40px, 13vw, 68px);
+    padding: 0 20px;
+  }
+
+  .about-services__table {
+    padding: 0 20px;
+  }
+
+  .about-services__row {
+    grid-template-columns: 1fr;
+    row-gap: 10px;
+  }
+
+  .about-services__name,
+  .about-services__description,
   .about-faq__a {
-    font-size: 16px;
-    margin-bottom: 24px;
+    grid-column: 1 / -1;
+  }
+
+  .about-faq__btn {
+    grid-template-columns: 1fr auto;
+  }
+
+  .about-faq__btn .about-services__name {
+    grid-column: 1 / 2;
+  }
+
+  .about-faq__icon {
+    grid-column: 2 / 3;
+  }
+
+  .about-faq__collapse-inner {
+    grid-template-columns: 1fr;
   }
 
   .about-closing {
-    padding: 80px 20px 100px 20px;
-  }
-
-  .about-closing__heading {
-    font-size: 26px;
-  }
-
-  .about-closing__cta {
-    width: 100%;
-    box-sizing: border-box;
-  }
-}
-
-/* Reduced motion */
-@media (prefers-reduced-motion: reduce) {
-  .about-faq__collapse {
-    transition: none !important;
-  }
-  .about-faq__a,
-  .about-faq__line {
-    transition: opacity 0.15s ease !important;
-    transform: none !important;
+    padding: 80px 20px;
   }
 }
