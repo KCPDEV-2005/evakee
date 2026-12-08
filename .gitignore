@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Build output
+dist/
+build/
+
+# System files
+.DS_Store
+
+# Logs
+*.log
+
+# Database backups
+/db_backup_*/
+
+# Development and testing artifacts
+/analysis/
+/client/screenshots/
+/client/test-results/
