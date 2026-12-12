@@ -29,11 +29,11 @@ export default function SiteFooter({ currentLang = 'en', variant = 'dark' }) {
 
             <div className="studio-footer__legal-block">
               <p className="studio-footer__legal-copy">
-                &copy; {new Date().getFullYear()} / evakee is a brand of Your Company Name
+                &copy; {new Date().getFullYear()}Evakee. All rights reserved.
               </p>
-              <p className="studio-footer__legal-vat">
+              {/* <p className="studio-footer__legal-vat">
                 VAT ID 00000000000
-              </p>
+              </p> */}
             </div>
           </div>
 
@@ -44,8 +44,8 @@ export default function SiteFooter({ currentLang = 'en', variant = 'dark' }) {
                 { to: `/${currentLang}`, label: isIt ? 'HOME' : 'HOME' },
                 { to: `/${currentLang}/works`, label: isIt ? 'TUTTI I PROGETTI' : 'ALL WORKS' },
                 { to: `/${currentLang}/about-us`, label: isIt ? 'ABOUT US' : 'ABOUT US' },
-                { to: `/${currentLang}/works?filter=BRANDING`, label: 'BRANDING' },
-                { to: `/${currentLang}/works?filter=DIGITAL`, label: 'WEB DESIGN' },
+                // { to: `/${currentLang}/works?filter=BRANDING`, label: 'BRANDING' },
+                // { to: `/${currentLang}/works?filter=DIGITAL`, label: 'WEB DESIGN' },
                 { to: `/${currentLang}/contacts`, label: isIt ? 'CONTATTI' : 'CONTACT' },
               ].map((item, idx) => (
                 <li key={idx} className="studio-footer__menu-item">
@@ -76,8 +76,8 @@ export default function SiteFooter({ currentLang = 'en', variant = 'dark' }) {
                 {isIt ? 'DOVE TROVARCI' : 'FIND US'}
               </span>
               <div className="studio-footer__value">
-                <p>Your Street 00</p>
-                <p>City, Country</p>
+                <p>Pune, Maharashtra</p>
+
               </div>
             </div>
 
@@ -88,8 +88,8 @@ export default function SiteFooter({ currentLang = 'en', variant = 'dark' }) {
               </span>
               <ul className="studio-footer__value-list">
                 {[
-                  { href: 'https://instagram.com', label: 'Instagram' },
-                  { href: 'https://linkedin.com', label: 'LinkedIn' },
+                  { href: 'https://www.instagram.com/evakeeee/?hl=en', label: 'Instagram' },
+                  { href: 'https://www.linkedin.com/company/evakee-branding-studio/home/', label: 'LinkedIn' },
                 ].map((soc, sIdx) => (
                   <li key={sIdx}>
                     <a
@@ -118,8 +118,8 @@ export default function SiteFooter({ currentLang = 'en', variant = 'dark' }) {
               </span>
               <ul className="studio-footer__value-list">
                 {[
-                  { href: 'https://behance.net', label: 'Behance' },
-                  { href: 'https://dribbble.com', label: 'Dribbble' },
+                  { href: 'https://www.behance.net/evakee', label: 'Behance' },
+                  // { href: 'https://dribbble.com', label: 'Dribbble' },
                 ].map((soc, sIdx) => (
                   <li key={sIdx}>
                     <a
@@ -146,7 +146,7 @@ export default function SiteFooter({ currentLang = 'en', variant = 'dark' }) {
         {/* Big Bottom Wordmark */}
         <div className="studio-footer__logo">
           <img
-            src="/brand/evakee-wordmark-white.svg"
+            src="/brand/Asset 32@2x.png"
             alt="evakee"
             className="studio-footer__wordmark-svg"
           />

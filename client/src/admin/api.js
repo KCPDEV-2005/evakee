@@ -96,6 +96,14 @@ export const adminApi = {
       body: JSON.stringify({ ids }),
     }),
 
+  getFilterCategories: () => request('/api/projects/filter-categories'),
+
+  saveFilterCategories: (categories) =>
+    request('/api/admin/filter-categories', {
+      method: 'PUT',
+      body: JSON.stringify({ categories }),
+    }),
+
   upload: (file, onProgress) => {
     return new Promise((resolve, reject) => {
       const formData = new FormData();

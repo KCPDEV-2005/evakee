@@ -113,12 +113,12 @@ export default function ContactInquiryForm({ currentLang = 'en' }) {
           <h2 className="contact-inquiry__title">
             {isIt
               ? 'Raccontaci della tua visione'
-              : 'Tell us about your next project'}
+              : 'Let’s Build Something Meaningful Together!'}
           </h2>
           <p className="contact-inquiry__subtitle">
             {isIt
               ? 'Compila il modulo sottostante e ti risponderemo entro 24 ore lavorative.'
-              : 'Fill in the form below and we will get back to you within 24 business hours.'}
+              : 'Share a few details about your project, and we’ll get back to you within 24 business hours.'}
           </p>
         </div>
 
@@ -160,7 +160,7 @@ export default function ContactInquiryForm({ currentLang = 'en' }) {
                   required
                   value={formData.name}
                   onChange={handleChange}
-                  placeholder={isIt ? 'Mario Rossi' : 'John Doe'}
+                  placeholder={isIt ? 'Mario Rossi' : 'Enter your full name'}
                   autoComplete="name"
                 />
               </div>
@@ -175,7 +175,7 @@ export default function ContactInquiryForm({ currentLang = 'en' }) {
                   name="company"
                   value={formData.company}
                   onChange={handleChange}
-                  placeholder={isIt ? 'Acme Studio' : 'Acme Studio'}
+                  placeholder={isIt ? 'Acme Studio' : 'Enter your brand or company name'}
                   autoComplete="organization"
                 />
               </div>
@@ -185,7 +185,7 @@ export default function ContactInquiryForm({ currentLang = 'en' }) {
             <div className="contact-inquiry__row">
               <div className="contact-inquiry__field">
                 <label htmlFor="inq-phone">
-                  {isIt ? 'Numero di telefono (India)' : 'Phone Number (India)'}
+                  {isIt ? 'Numero di telefono (India)' : 'Phone Number'}
                 </label>
                 <input
                   id="inq-phone"
@@ -193,7 +193,7 @@ export default function ContactInquiryForm({ currentLang = 'en' }) {
                   name="phone"
                   value={formData.phone}
                   onChange={handleChange}
-                  placeholder="+91 98765 43210"
+                  placeholder="+91 XXXXX XXXXX"
                   autoComplete="tel"
                 />
               </div>
@@ -209,7 +209,7 @@ export default function ContactInquiryForm({ currentLang = 'en' }) {
                   required
                   value={formData.email}
                   onChange={handleChange}
-                  placeholder="hello@example.com"
+                  placeholder="you@example.com"
                   autoComplete="email"
                 />
               </div>
@@ -218,7 +218,7 @@ export default function ContactInquiryForm({ currentLang = 'en' }) {
             {/* Row 3: Service Selection Dropdown */}
             <div className="contact-inquiry__field full-width">
               <label htmlFor="inq-service">
-                {isIt ? 'Servizio richiesto' : 'Services Required'} <span className="req">*</span>
+                {isIt ? 'Servizio richiesto' : 'What Services Do You Need?'} <span className="req">*</span>
               </label>
               <div className="contact-inquiry__select-wrapper">
                 <select
@@ -240,7 +240,7 @@ export default function ContactInquiryForm({ currentLang = 'en' }) {
             <div className="contact-inquiry__field full-width budget-box">
               <div className="budget-box__top">
                 <label>
-                  {isIt ? 'Budget stimato' : 'Estimated Budget'}
+                  {isIt ? 'Budget stimato' : 'Your Estimated Budget'}
                 </label>
                 <label className="budget-box__custom-toggle">
                   <input
@@ -292,7 +292,7 @@ export default function ContactInquiryForm({ currentLang = 'en' }) {
             {/* Row 5: Message */}
             <div className="contact-inquiry__field full-width">
               <label htmlFor="inq-message">
-                {isIt ? 'Messaggio / Dettagli del progetto' : 'Project Details & Message'}
+                {isIt ? 'Messaggio / Dettagli del progetto' : 'Tell Us About Your Project'}
               </label>
               <textarea
                 id="inq-message"

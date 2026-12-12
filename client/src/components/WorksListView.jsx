@@ -158,8 +158,14 @@ export default function WorksListView({ projects = [], onHoverProject }) {
       const P = clamp(dt / 180, 0.06, 0.14);
       b = lerp(b, I, u);
 
+      if (!shouldLoop) {
+        const maxTe = Math.max(0, (count - 1) * K_stride);
+        if (te < 0) { te = 0; I = 0; }
+        if (te > maxTe) { te = maxTe; I = 0; }
+      }
+
       const singleSetH = count * K_stride;
-      const f_mod = ((te % singleSetH) + singleSetH) % singleSetH;
+      const f_mod = shouldLoop ? ((te % singleSetH) + singleSetH) % singleSetH : te;
       const g_mid = MIDDLE_COPY * count;
 
       // ── Track position: use cached layout, no getBoundingClientRect ──
@@ -169,7 +175,9 @@ export default function WorksListView({ projects = [], onHoverProject }) {
         titlesTrackRef.current.style.transform = `translate3d(0, ${P_pos.toFixed(2)}px, 0)`;
       }
 
-      const centeredIdx = g_mid + Math.round(f_mod / K_stride);
+      const centeredIdx = shouldLoop
+        ? g_mid + Math.round(f_mod / K_stride)
+        : clamp(Math.round(f_mod / K_stride), 0, count - 1);
       const centerScreen = window.innerHeight * 0.5;
       const reach = Math.max(window.innerHeight * 0.72, 1);
 

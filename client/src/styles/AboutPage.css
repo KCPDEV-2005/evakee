@@ -4,7 +4,7 @@
 
 .about-page {
   --section-dark: #000000;
-  --section-blue: var(--accent, #006dff);
+  --section-blue: #000000;
   position: relative;
   width: 100%;
   min-height: 100svh;

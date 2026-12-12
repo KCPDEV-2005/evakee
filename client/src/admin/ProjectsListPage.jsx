@@ -84,13 +84,19 @@ export default function ProjectsListPage() {
   const navigate = useNavigate();
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [selectedFilterCats, setSelectedFilterCats] = useState(null);
+  const [savingCats, setSavingCats] = useState(false);
 
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
 
   const load = useCallback(async () => {
     try {
-      const data = await adminApi.getProjects();
+      const [data, filterRes] = await Promise.all([
+        adminApi.getProjects(),
+        adminApi.getFilterCategories().catch(() => ({ categories: null })),
+      ]);
       setProjects(Array.isArray(data) ? data : data.projects || []);
+      setSelectedFilterCats(Array.isArray(filterRes?.categories) ? filterRes.categories : null);
     } catch (err) {
       toast.error(err.message);
     } finally {
@@ -126,6 +132,31 @@ export default function ProjectsListPage() {
     }
   }
 
+  const allProjectCategories = Array.from(
+    new Set(
+      projects.flatMap((p) =>
+        (Array.isArray(p.category) ? p.category : [])
+          .map((c) => String(c).trim().toUpperCase())
+          .filter(Boolean)
+      )
+    )
+  );
+
+  async function toggleFilterCategory(cat) {
+    const base = selectedFilterCats ?? allProjectCategories;
+    const next = base.includes(cat) ? base.filter((c) => c !== cat) : [...base, cat];
+    setSelectedFilterCats(next);
+    setSavingCats(true);
+    try {
+      await adminApi.saveFilterCategories(next);
+      toast.success('Filter categories updated');
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setSavingCats(false);
+    }
+  }
+
   return (
     <>
       <div className="adm-topbar">
@@ -135,6 +166,29 @@ export default function ProjectsListPage() {
         </button>
       </div>
       <div className="adm-content">
+        {!loading && allProjectCategories.length > 0 && (
+          <div style={{ marginBottom: '20px', padding: '14px 16px', border: '1px solid var(--border)', borderRadius: '8px', background: 'var(--surface)' }}>
+            <div style={{ fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--muted)', marginBottom: '10px' }}>
+              Works Filter Categories {savingCats ? '(Saving...)' : '(Click to show/hide on /works)'}
+            </div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+              {allProjectCategories.map((cat) => {
+                const active = selectedFilterCats === null || selectedFilterCats.includes(cat);
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => toggleFilterCategory(cat)}
+                    className={`btn ${active ? 'btn-primary' : 'btn-ghost'}`}
+                    style={{ fontSize: '12px', padding: '6px 12px', textTransform: 'uppercase' }}
+                  >
+                    {cat}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
         {loading ? (
           <div className="spinner" />
         ) : (

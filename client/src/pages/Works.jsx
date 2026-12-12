@@ -8,6 +8,7 @@ import { useSeo } from '../hooks/useSeo';
 export default function Works() {
   const { lang = 'en' } = useParams();
   const [projects, setProjects] = useState([]);
+  const [allowedFilterCats, setAllowedFilterCats] = useState(null);
   const [filter, setFilter] = useState('ALL');
   const [viewMode, setViewMode] = useState('grid'); // 'grid' | 'list'
   const [isFilterOpen, setIsFilterOpen] = useState(false);
@@ -23,6 +24,15 @@ export default function Works() {
       .then((res) => res.json())
       .then((data) => setProjects(data))
       .catch((err) => console.error(err));
+
+    fetch(`${API_BASE}/projects/filter-categories`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (Array.isArray(data?.categories)) {
+          setAllowedFilterCats(data.categories.map((c) => String(c).trim().toUpperCase()));
+        }
+      })
+      .catch(() => {});
   }, [lang]);
 
   // Build category options dynamically from loaded projects (no hardcoded list or counts)
@@ -51,8 +61,15 @@ export default function Works() {
       });
     });
 
-    return Array.from(map.values()).filter((c) => c.slug === 'ALL' || c.count > 0);
-  }, [projects, lang]);
+    return Array.from(map.values()).filter((c) => {
+      if (c.slug === 'ALL') return true;
+      if (c.count <= 0) return false;
+      if (Array.isArray(allowedFilterCats)) {
+        return allowedFilterCats.includes(c.slug);
+      }
+      return true;
+    });
+  }, [projects, lang, allowedFilterCats]);
 
   useEffect(() => {
     if (!filterCategories.some((c) => c.slug === filter)) {

@@ -1,5 +1,6 @@
 import express from 'express';
 import Project from '../models/Project.js';
+import SiteSetting from '../models/SiteSetting.js';
 import { flattenProject } from '../utils/flatten.js';
 
 const router = express.Router();
@@ -15,6 +16,17 @@ router.get('/', async (req, res) => {
   } catch (error) {
     console.error('Error fetching projects:', error);
     res.status(500).json({ error: 'Failed to fetch projects' });
+  }
+});
+
+// GET /api/projects/filter-categories
+router.get('/filter-categories', async (req, res) => {
+  try {
+    const setting = await SiteSetting.findOne({ key: 'filterCategories' });
+    res.json({ categories: Array.isArray(setting?.value) ? setting.value : null });
+  } catch (error) {
+    console.error('Error fetching filter categories:', error);
+    res.status(500).json({ error: 'Failed to fetch filter categories' });
   }
 });
 

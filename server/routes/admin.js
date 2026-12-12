@@ -6,6 +6,7 @@ import multer from 'multer';
 import sharp from 'sharp';
 import Project from '../models/Project.js';
 import Inquiry from '../models/Inquiry.js';
+import SiteSetting from '../models/SiteSetting.js';
 import { requireAdmin } from '../middleware/auth.js';
 import { saveFile } from '../utils/storage.js';
 
@@ -392,6 +393,25 @@ router.delete('/inquiries/:id', requireAdmin, async (req, res) => {
   } catch (err) {
     console.error('[Admin Delete Inquiry Error]:', err);
     res.status(500).json({ error: 'Failed to delete inquiry' });
+  }
+});
+
+// PUT /api/admin/filter-categories
+router.put('/filter-categories', requireAdmin, async (req, res) => {
+  try {
+    const { categories } = req.body;
+    const normalized = Array.isArray(categories)
+      ? [...new Set(categories.map((c) => String(c).trim().toUpperCase()).filter(Boolean))]
+      : [];
+    await SiteSetting.findOneAndUpdate(
+      { key: 'filterCategories' },
+      { key: 'filterCategories', value: normalized },
+      { upsert: true, new: true }
+    );
+    res.json({ categories: normalized });
+  } catch (error) {
+    console.error('Error saving filter categories:', error);
+    res.status(500).json({ error: 'Failed to save filter categories' });
   }
 });
 

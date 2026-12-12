@@ -244,6 +244,7 @@
 .project-media-wrapper {
   position: relative;
   width: 100%;
+  aspect-ratio: var(--project-media-aspect, auto);
   overflow: hidden;
   background: transparent;
 }
@@ -385,19 +386,36 @@
 @media (max-width: 767px) {
   .project-hero {
     height: auto;
-    min-height: 87vh;
+    min-height: auto;
     flex-direction: column;
-    justify-content: center;
-    padding: 100px var(--margin, 30px) 40px var(--margin, 30px);
-    gap: 24px;
+    justify-content: flex-start;
+    align-items: stretch;
+    padding: 74px 8vw 36px 8vw;
+    gap: 20px;
   }
 
   .project-hero__center {
     position: static;
-    width: 100%;
-    max-width: 100%;
+    width: 80vw;
+    max-width: 80vw;
     height: auto;
-    aspect-ratio: 1.5;
+    max-height: none;
+    margin: 0 auto;
+    order: 1;
+  }
+
+  .project-hero__center .project-media-wrapper {
+    height: auto;
+  }
+
+  .project-media-wrapper img[data-gl] {
+    height: auto;
+    object-fit: contain;
+    opacity: 1;
+  }
+
+  .project-hero__center img {
+    aspect-ratio: auto 3 / 4;
   }
 
   .project-hero__title-wrap {
@@ -406,19 +424,24 @@
     max-width: 100%;
     width: 100%;
     text-align: left;
+    order: 2;
+    margin-top: 8px;
   }
 
   .project-hero__title {
-    font-size: 23.4px;
-    line-height: 1.2;
+    font-size: 24px;
+    line-height: 1.15;
+    text-align: left;
   }
 
   .project-hero__year {
     position: static;
     transform: none;
-    font-size: 16px;
+    font-size: 14px;
     width: 100%;
     text-align: left;
+    white-space: nowrap;
+    order: 3;
   }
 
   .project-info {
@@ -474,25 +497,36 @@
   }
 
   .project-gallery {
-    gap: 20px;
-    padding: 0 0 60px 0;
+    gap: 56px;
+    padding: 0 8vw 64px 8vw;
   }
 
   .project-gallery__single {
-    padding: 0 var(--margin, 30px);
+    padding: 0;
   }
 
   .project-gallery__duo {
     grid-template-columns: 1fr;
-    gap: 20px;
-    padding: 0 var(--margin, 30px);
+    gap: 56px;
+    padding: 0;
+  }
+
+  .project-gallery .project-media-wrapper {
+    aspect-ratio: auto;
+  }
+
+  .project-gallery .project-media-wrapper img {
+    aspect-ratio: auto var(--project-media-aspect);
+    transform-origin: center;
   }
 
   .project-next {
     height: auto;
     max-height: none;
     margin-top: 40px;
-    padding: 40px var(--margin, 30px) 0 var(--margin, 30px);
+    margin-bottom: 0;
+    padding: 40px 8vw 0 8vw;
+    overflow: hidden;
   }
 
   .project-next__link {
@@ -525,8 +559,10 @@
   }
 
   .project-next__panel {
-    width: 70vw;
+    width: 72vw;
     max-width: 280px;
+    aspect-ratio: 3 / 4;
+    margin-bottom: -50%;
   }
 }
 

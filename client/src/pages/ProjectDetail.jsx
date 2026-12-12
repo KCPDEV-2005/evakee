@@ -15,6 +15,8 @@ import '../styles/ProjectPage.css';
 
 gsap.registerPlugin(ScrollTrigger);
 
+const MOBILE_PROJECT_QUERY = '(max-width: 767px)';
+
 // BEND SHADERS: 'k95' (travelling S-curve with smoothstep) and 'legacy' (screen-center symmetric parabola)
 const vertexShader = `
   uniform float uBend;
@@ -112,7 +114,7 @@ function MediaItem({ src, alt, aspect = null, className = '', isReveal = true })
   return (
     <div
       className={`project-media-wrapper ${isReveal ? 'reveal-item media-item' : ''} ${className}`}
-      style={aspect ? { aspectRatio: aspect } : undefined}
+      style={aspect ? { '--project-media-aspect': aspect } : undefined}
       data-hover=""
     >
       <img
@@ -147,6 +149,15 @@ export default function ProjectDetail() {
   const [project, setProject] = useState(isFullCache ? cachedData : null);
   const [loading, setLoading] = useState(!isFullCache);
   const [isWebGLSupported, setIsWebGLSupported] = useState(true);
+  const [isMobile, setIsMobile] = useState(() => window.matchMedia(MOBILE_PROJECT_QUERY).matches);
+
+  useEffect(() => {
+    const query = window.matchMedia(MOBILE_PROJECT_QUERY);
+    const update = () => setIsMobile(query.matches);
+    query.addEventListener('change', update);
+    update();
+    return () => query.removeEventListener('change', update);
+  }, []);
 
   useSeo({
     title: project?.title ? `${project.title} — evakee` : 'Project — evakee',
@@ -244,9 +255,22 @@ export default function ProjectDetail() {
     return () => { active = false; };
   }, [lang, slug]);
 
+  // Register the mobile DOM image for shared-element transitions before starting desktop WebGL.
+  useEffect(() => {
+    if (!project || loading || !isMobile || !pageRef.current) return;
+
+    const heroImage = pageRef.current.querySelector('.project-hero__center img');
+    const getHeroRect = (action) => action === 'hand-off' ? null : heroImage?.getBoundingClientRect();
+    registerProjectHero(slug, getHeroRect);
+
+    return () => {
+      if (transitionState.heroCb === getHeroRect) transitionState.heroCb = null;
+    };
+  }, [project?.slug, slug, loading, isMobile]);
+
   // Main WebGL Canvas Render Pipeline
   useEffect(() => {
-    if (!project || loading || !canvasRef.current) return;
+    if (!project || loading || isMobile || !canvasRef.current) return;
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReducedMotion) {
@@ -270,9 +294,7 @@ export default function ProjectDetail() {
       return;
     }
 
-    const isMobile = window.innerWidth <= 767;
-    const maxDpr = isMobile ? 2.0 : Math.max(window.devicePixelRatio || 1, 2.0);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
+    renderer.setPixelRatio(window.devicePixelRatio || 1);
     renderer.setSize(window.innerWidth, window.innerHeight, false);
 
     const scene = new THREE.Scene();
@@ -649,13 +671,10 @@ export default function ProjectDetail() {
         mesh.geometry?.dispose();
         mat?.dispose();
       });
-      renderer?.dispose();
-      renderer?.forceContextLoss();
-      if (canvas && canvas.parentElement) {
-        canvas.remove();
-      }
+      renderer.dispose();
+      if (!canvas.isConnected) renderer.forceContextLoss();
     };
-  }, [project?.slug, loading]);
+  }, [project?.slug, loading, isMobile]);
 
   // Entrance typography and desktop parallax
   useEffect(() => {
@@ -1003,6 +1022,58 @@ export default function ProjectDetail() {
     });
   };
 
+  // Reveal each mobile gallery image from the bottom of its frame as it enters.
+  useEffect(() => {
+    const page = pageRef.current;
+    if (!project || loading || !isMobile || !page) return;
+
+    const media = gsap.matchMedia();
+    media.add('(prefers-reduced-motion: no-preference)', () => {
+      const animation = ANIMATIONS.project;
+      const frames = page.querySelectorAll('.project-gallery .project-media-wrapper');
+      frames.forEach((frame) => {
+        const image = frame.querySelector('img');
+        const reveal = gsap.timeline({
+          scrollTrigger: {
+            trigger: frame,
+            start: animation.clipTriggerStart,
+            once: true,
+          },
+        });
+
+        reveal.fromTo(frame, { clipPath: 'inset(100% 0 0 0)' }, {
+          clipPath: 'inset(0% 0 0 0)',
+          duration: animation.clipDuration,
+          ease: animation.clipEase,
+        }, 0);
+        reveal.fromTo(image, { scale: animation.clipInnerScaleFrom }, {
+          scale: animation.clipInnerScaleTo,
+          duration: animation.clipScaleDuration,
+          ease: animation.clipEase,
+        }, 0);
+      });
+
+      // Intrinsic image sizes can shift subsequent triggers after the page mounts.
+      let refreshFrame = 0;
+      const refresh = () => {
+        if (refreshFrame) return;
+        refreshFrame = requestAnimationFrame(() => {
+          refreshFrame = 0;
+          ScrollTrigger.refresh();
+        });
+      };
+      page.addEventListener('load', refresh, true);
+      refresh();
+
+      return () => {
+        page.removeEventListener('load', refresh, true);
+        cancelAnimationFrame(refreshFrame);
+      };
+    });
+
+    return () => media.revert();
+  }, [project, loading, isMobile]);
+
   // if (loading && !isTransitioningRef.current) {
   //   return (
   //     <div className="project-page" style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -1122,7 +1193,11 @@ export default function ProjectDetail() {
   }
 
   return (
-    <div className={`project-page ${!isWebGLSupported ? 'no-webgl' : ''}`} ref={pageRef}>
+    <div
+      className={`project-page ${!isWebGLSupported ? 'no-webgl' : ''}`}
+      ref={pageRef}
+      data-lenis-prevent-touch={isMobile ? '' : undefined}
+    >
       {isDebug && (
         <div
           style={{
@@ -1182,7 +1257,7 @@ export default function ProjectDetail() {
       )}
 
       {/* 1. Full-screen WebGL Render Canvas */}
-      {isWebGLSupported && (
+      {isWebGLSupported && !isMobile && (
         <canvas ref={canvasRef} data-scene="project" className="project-webgl-canvas" aria-hidden="true" />
       )}
 

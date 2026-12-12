@@ -27,18 +27,18 @@ export const aboutContent = {
     values: [
       {
         numeral: 'I',
-        title: 'Clarity',
-        body: 'Every decision is made with purpose, so the brand feels clear, structured, and easy to trust.'
+        title: 'Creativity',
+        body: 'We bring fresh ideas and thoughtful perspectives to create brands that stand out.'
       },
       {
         numeral: 'II',
-        title: 'Intent',
-        body: 'Nothing is random. Every element is designed to support how the brand is perceived and how it grows.'
+        title: 'Attention to Detail',
+        body: 'We give every element the time, thought, and precision it deserves.'
       },
       {
         numeral: 'III',
-        title: 'Long Term Thinking',
-        body: 'We build brands that hold up over time, not just something that looks good today.'
+        title: 'Partner',
+        body: 'We work as one team, treating every brand with the commitment we’d give our own.'
       }
     ],
     processSectionTitle: 'OUR PROCESS',
@@ -47,32 +47,32 @@ export const aboutContent = {
       {
         numeral: 'I',
         title: 'Discovery',
-        description: 'Understanding where the brand stands and what is holding it back from scaling.'
+        description: 'Understanding your business, audience, competitors, and goals.'
       },
       {
         numeral: 'II',
         title: 'Strategy',
-        description: 'Defining clear positioning and how the brand should be perceived.'
+        description: 'Researching the market and defining a clear strategic direction for your brand.'
       },
       {
         numeral: 'III',
         title: 'Direction',
-        description: 'Translating strategy into a clear visual and conceptual path.'
+        description: 'Exploring visual directions through moodboards and finding the right fit for your brand.'
       },
       {
         numeral: 'IV',
         title: 'Development',
-        description: 'Building a consistent identity that works across all touchpoints.'
+        description: 'Creating your logo and building the remaining brand identity elements.'
       },
       {
         numeral: 'V',
         title: 'Refinement',
-        description: 'Improving and aligning details so everything feels intentional.'
+        description: 'Working through your feedback to refine and finalise the identity.'
       },
       {
         numeral: 'VI',
         title: 'Final Delivery',
-        description: 'Delivering a brand system ready to be used with confidence.'
+        description: 'Handing over your approved brand identity and files, ready to use.'
       }
     ],
     faqSectionTitle: 'FAQ',
@@ -111,7 +111,7 @@ export const aboutContent = {
       }
     ],
     closing: {
-      heading: "Ready to align your brand's perception?",
+      heading: "Lets bring your brand’s vision to life!",
       ctaText: "Let's Connect"
     }
   },

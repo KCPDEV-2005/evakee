@@ -29,7 +29,7 @@ export function useContentReveal(containerRef, options = {}) {
     const yOffset     = options.contentY     ?? REVEAL.contentY;
     const stagger     = options.stagger      ?? REVEAL.contentStagger;
     const startTrigger = options.start       ?? 'top 88%';
-    const initDelay   = options.initDelay    ?? 350; // ms — wait for page-enter transition
+    const initDelay   = options.initDelay    ?? 0; // ms — run immediately so title doesn't flash and replay
 
     // prefers-reduced-motion: show everything instantly, skip all GSAP
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -53,6 +53,8 @@ export function useContentReveal(containerRef, options = {}) {
           container.querySelectorAll('.reveal-title, h1:not([data-no-reveal]), h2:not([data-no-reveal])')
         );
         titleEls.forEach((titleEl) => {
+          if (titleEl.dataset.revealed === 'true') return;
+          titleEl.dataset.revealed = 'true';
           if (!titleEl.querySelector('.reveal-line-inner')) {
             const raw = titleEl.innerText;
             titleEl.innerHTML = '';
