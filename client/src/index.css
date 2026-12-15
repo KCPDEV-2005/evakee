@@ -1223,12 +1223,12 @@ body.is-transitioning .studio-footer {
 .studio-footer__email {
   color: var(--studio-footer-fg);
   display: inline-block;
-  font-size: clamp(28px, 3.1vw, 48px);
+  font-size: clamp(22px, 2.5vw, 40px);
   font-weight: 400;
   line-height: 1.1;
   margin: 0;
   text-decoration: none;
-  text-transform: uppercase;
+  text-transform: lowercase;
   width: fit-content;
   white-space: nowrap;
   border-bottom: 2px solid transparent;
@@ -1241,7 +1241,7 @@ body.is-transitioning .studio-footer {
 }
 
 .studio-footer__legal-block {
-  margin-top: 48px;
+  margin-top: 28px;
   display: flex;
   flex-direction: column;
 }
@@ -1250,7 +1250,6 @@ body.is-transitioning .studio-footer {
   color: var(--studio-footer-fg);
   font-size: 15px;
   line-height: 1.4;
-  max-width: 15vw;
 }
 
 .studio-footer__legal-vat {
@@ -1312,13 +1311,13 @@ body.is-transitioning .studio-footer {
   top: 0;
   display: flex;
   flex-direction: column;
-  gap: 95px;
+  gap: 36px;
 }
 
 .studio-footer__info-row {
   display: grid;
-  grid-template-columns: 180px 1fr;
-  column-gap: 32px;
+  grid-template-columns: 150px 1fr;
+  column-gap: 24px;
   align-items: flex-start;
 }
 

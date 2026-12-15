@@ -160,7 +160,7 @@ export default function ProjectDetail() {
   }, []);
 
   useSeo({
-    title: project?.title ? `${project.title} — evakee` : 'Project — evakee',
+    title: project?.title ? `${project.title} | Evakee` : 'Project | Evakee',
     description: project?.info || project?.description || `Explore the ${project?.title || 'project'} case study by Evakee.`,
     path: `/${lang}/projects/${slug}`,
   });

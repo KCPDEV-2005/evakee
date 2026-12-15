@@ -14,7 +14,7 @@ export default function Works() {
   const [isFilterOpen, setIsFilterOpen] = useState(false);
 
   useSeo({
-    title: 'Works — evakee',
+    title: 'Works | Evakee',
     description: 'Selected projects in branding, digital design, and spatial architecture by Evakee.',
     path: `/${lang}/works`,
   });

@@ -20,7 +20,7 @@ export default function Contacts() {
   const scrollPillRef = useRef(null);
 
   useSeo({
-    title: "Contact — evakee",
+    title: 'Contact | Evakee',
     description: 'Start a project, inquire about collaboration, or get in touch with the Evakee team.',
     path: `/${lang}/contacts`,
   });

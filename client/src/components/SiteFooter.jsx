@@ -11,11 +11,11 @@ export default function SiteFooter({ currentLang = 'en', variant = 'dark' }) {
           {/* Col 1: Email, then Copyright & VAT */}
           <div className="studio-footer__col-1">
             <a
-              href="mailto:hello@evakee.com"
+              href="mailto:contact@evakee.com"
               className="studio-footer__email"
               data-hover=""
             >
-              {'hello@evakee.com'.split('').map((ch, idx) => (
+              {'contact@evakee.com'.split('').map((ch, idx) => (
                 <span
                   key={idx}
                   className="footer-link-char"
@@ -29,7 +29,7 @@ export default function SiteFooter({ currentLang = 'en', variant = 'dark' }) {
 
             <div className="studio-footer__legal-block">
               <p className="studio-footer__legal-copy">
-                &copy; {new Date().getFullYear()}Evakee. All rights reserved.
+                &copy; {new Date().getFullYear()} Evakee. All rights reserved.
               </p>
               {/* <p className="studio-footer__legal-vat">
                 VAT ID 00000000000
@@ -52,8 +52,8 @@ export default function SiteFooter({ currentLang = 'en', variant = 'dark' }) {
                   <Link to={item.to} className="studio-footer__menu-link" data-hover="">
                     {item.label.split('').map((ch, cIdx) => (
                       <span key={cIdx} className="footer-link-char" style={{ '--i': cIdx }}>
-                        <span className="char-top">{ch}</span>
-                        <span className="char-bot" aria-hidden="true">{ch}</span>
+                        <span className="char-top">{ch === ' ' ? '\u00A0' : ch}</span>
+                        <span className="char-bot" aria-hidden="true">{ch === ' ' ? '\u00A0' : ch}</span>
                       </span>
                     ))}
                   </Link>

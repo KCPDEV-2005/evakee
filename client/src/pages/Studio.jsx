@@ -14,7 +14,7 @@ export default function Studio() {
   const progressRef = useRef({ value: 0 });
 
   useSeo({
-    title: 'Studio — evakee',
+    title: 'Studio | Evakee',
     description: 'Brand strategy, art direction, and digital experiences at Evakee Studio.',
     path: `/${lang}/studio`,
   });

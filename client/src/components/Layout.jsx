@@ -65,7 +65,7 @@ function SocialIcons() {
   return (
     <div className="nav__socials">
       <a
-        href="https://instagram.com"
+        href="https://www.instagram.com/evakeeee/?hl=en"
         target="_blank"
         rel="noopener noreferrer"
         className="nav__social-link"
@@ -79,7 +79,7 @@ function SocialIcons() {
         </svg>
       </a>
       <a
-        href="https://wa.me"
+        href="https://api.whatsapp.com/send/?phone=917387970031&text=Hi+I+came+across+your+work+and+I+am+interested+in+branding+services.+Can+we+discuss%3F&type=phone_number&app_absent=0"
         target="_blank"
         rel="noopener noreferrer"
         className="nav__social-link"
@@ -201,7 +201,7 @@ export default function Layout({ children, currentLang }) {
           />
           <MobileMenuLink
             to={`/${currentLang}/works`}
-            label="ALLWORKS"
+            label="ALL WORKS"
             onClick={() => setIsMenuOpen(false)}
           />
           <MobileMenuLink
@@ -218,7 +218,7 @@ export default function Layout({ children, currentLang }) {
 
         <div className="mobile-overlay__footer">
           <a
-            href="https://instagram.com"
+            href="https://www.instagram.com/evakeeee/?hl=en"
             target="_blank"
             rel="noopener noreferrer"
             className="mobile-overlay__social-link"
@@ -227,7 +227,7 @@ export default function Layout({ children, currentLang }) {
             Instagram
           </a>
           <a
-            href="https://wa.me"
+            href="https://api.whatsapp.com/send/?phone=917387970031&text=Hi+I+came+across+your+work+and+I+am+interested+in+branding+services.+Can+we+discuss%3F&type=phone_number&app_absent=0"
             target="_blank"
             rel="noopener noreferrer"
             className="mobile-overlay__social-link"

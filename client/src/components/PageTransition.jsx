@@ -24,8 +24,8 @@ export function PageTransitionProvider({ children }) {
     // Ignore clicks during an active transition
     if (isTransitioning) return;
 
-    // Project-open transitions are handled separately by WORKS_TO_PROJECT or home transition
-    const isProjectOpen = to.includes('/projects/');
+    // Project-open transitions are handled separately on desktop by WORKS_TO_PROJECT or home transition
+    const isProjectOpen = to.includes('/projects/') && window.innerWidth > 767;
     if (isProjectOpen) {
       navigate(to);
       return;

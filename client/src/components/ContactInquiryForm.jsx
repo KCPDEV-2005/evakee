@@ -15,7 +15,7 @@ export default function ContactInquiryForm({ currentLang = 'en' }) {
     company: '',
     phone: '',
     email: '',
-    budgetAmount: 15, // in thousands (5 - 50)
+    budgetAmount: 15, // in thousands (5 - 100)
     isCustomBudget: false,
     customBudgetValue: '',
     service: 'Brand Identity',
@@ -60,7 +60,9 @@ export default function ContactInquiryForm({ currentLang = 'en' }) {
 
     const finalBudget = formData.isCustomBudget
       ? formData.customBudgetValue.trim() || 'Custom'
-      : `₹${formData.budgetAmount}k - ₹${Math.min(Number(formData.budgetAmount) + 5, 50)}k`;
+      : Number(formData.budgetAmount) >= 100
+        ? '₹1L+'
+        : `₹${formData.budgetAmount}k - ${Number(formData.budgetAmount) + 5 >= 100 ? '₹1L' : `₹${Number(formData.budgetAmount) + 5}k`}`;
 
     const payload = {
       name: formData.name,
@@ -256,13 +258,15 @@ export default function ContactInquiryForm({ currentLang = 'en' }) {
               {!formData.isCustomBudget ? (
                 <div className="budget-box__slider-wrap">
                   <div className="budget-box__value-badge">
-                    ₹{formData.budgetAmount}k — ₹{Math.min(Number(formData.budgetAmount) + 5, 50)}k
+                    {Number(formData.budgetAmount) >= 100
+                      ? '₹1L+'
+                      : `₹${formData.budgetAmount}k — ${Number(formData.budgetAmount) + 5 >= 100 ? '₹1L' : `₹${Number(formData.budgetAmount) + 5}k`}`}
                   </div>
                   <input
                     type="range"
                     name="budgetAmount"
                     min="5"
-                    max="50"
+                    max="100"
                     step="5"
                     value={formData.budgetAmount}
                     onChange={handleChange}
@@ -270,9 +274,9 @@ export default function ContactInquiryForm({ currentLang = 'en' }) {
                   />
                   <div className="budget-box__range-labels">
                     <span>₹5k</span>
-                    <span>₹15k</span>
                     <span>₹30k</span>
-                    <span>₹50k</span>
+                    <span>₹50k — ₹1L</span>
+                    <span>₹1L+</span>
                   </div>
                 </div>
               ) : (

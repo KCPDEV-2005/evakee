@@ -7,6 +7,7 @@ import { setupBrandEnvironment, createBrandMaterial } from '../three/brandEnv.js
 import { sharedTextureCache, loadDecodedImage } from '../three/textureLoader.js';
 import { imageUrl } from '../config/api.js';
 import { useProjectTransition, preloadProjectAssets } from './TransitionOverlay';
+import { usePageTransition } from './PageTransition';
 import { ANIMATIONS, PROJECT_OPEN, HOVER_SLOW } from '../config/animations';
 
 const V = 1.1;
@@ -108,6 +109,10 @@ const Gallery3D = forwardRef(function Gallery3D({ projects = [], mode = 'rings',
   const { startProjectTransition } = useProjectTransition() || {};
   const startTransitionRef = useRef(startProjectTransition);
   startTransitionRef.current = startProjectTransition;
+
+  const { navigateWithTransition } = usePageTransition() || {};
+  const navigateWithTransitionRef = useRef(navigateWithTransition);
+  navigateWithTransitionRef.current = navigateWithTransition;
 
   // Track mode in a ref so changes don't rebuild the scene
   const modeRef = useRef(mode);
@@ -678,6 +683,16 @@ const Gallery3D = forwardRef(function Gallery3D({ projects = [], mode = 'rings',
       const imgAspect = (tex?.image?.width && tex?.image?.height)
         ? tex.image.width / tex.image.height
         : 0.737;
+
+      // On phone (<= 767px), use the standard page-to-page transition instead of desktop 3D card-to-hero
+      if (window.innerWidth <= 767) {
+        if (navigateWithTransitionRef.current) {
+          navigateWithTransitionRef.current(`/${currentLang}/projects/${slug}`);
+        } else {
+          navigate(`/${currentLang}/projects/${slug}`);
+        }
+        return;
+      }
 
       if (startTransitionRef.current && tex) {
         const cfg = PROJECT_OPEN || ANIMATIONS.transition;

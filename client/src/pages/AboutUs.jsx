@@ -2,6 +2,7 @@ import React, { useRef, useEffect, useState, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import SiteFooter from '../components/SiteFooter';
+import AboutElement3D from '../components/AboutElement3D';
 import { useLenis } from '../context/LenisContext';
 import { useContentReveal } from '../hooks/useContentReveal';
 import { useSeo } from '../hooks/useSeo';
@@ -143,6 +144,7 @@ export default function AboutUs() {
             {content.heroTag}
           </h1>
         </div>
+        <AboutElement3D />
 
         <div className="about-hero__footer">
           <span>{HERO_META_LINES.bottomLeft}</span>

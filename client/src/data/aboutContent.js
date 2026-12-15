@@ -1,6 +1,6 @@
 export const aboutContent = {
   en: {
-    metaTitle: 'About Us - Evakee',
+    metaTitle: 'About Us | Evakee',
     metaDescription: 'Evakee Branding Studio. We architect clear, intentional brands that align how a business is seen with what it truly is, so scaling feels natural.',
     heroTag: 'ABOUT US',
     introLines: [

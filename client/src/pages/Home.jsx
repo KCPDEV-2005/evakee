@@ -14,7 +14,7 @@ export default function Home() {
   const [projects, setProjects] = useState(cachedHomeProjects || []);
 
   useSeo({
-    title: 'Home- evakee',
+    title: 'Home | Evakee',
     description: 'Evakee is a design studio focused on brand perception, digital experiences, and visual identity.',
     path: `/${lang}`,
   });
