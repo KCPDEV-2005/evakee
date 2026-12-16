@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "start": "node index.js",
+    "admin:create": "node scripts/create-admin.js",
+    "test:auth": "node --test scripts/auth.test.js",
     "seed": "node seed.js",
     "cleanup:uploads": "node scripts/cleanup-uploads.js",
     "test:uploads": "node --test scripts/uploads.test.js"

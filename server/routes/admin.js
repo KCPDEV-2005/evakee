@@ -1,26 +1,16 @@
 import express from 'express';
-import bcrypt from 'bcryptjs';
-import jwt from 'jsonwebtoken';
+import Admin, { normalizeEmail, validPassword, hashPassword, matches } from '../models/Admin.js';
 import rateLimit from 'express-rate-limit';
 import multer from 'multer';
 import sharp from 'sharp';
 import Project from '../models/Project.js';
 import Inquiry from '../models/Inquiry.js';
 import SiteSetting from '../models/SiteSetting.js';
-import { requireAdmin } from '../middleware/auth.js';
+import { requireAdmin, currentAdmin, issueToken } from '../middleware/auth.js';
 import { randomUUID } from 'node:crypto';
 import { saveFile, exclusive, changeProject } from '../utils/storage.js';
 
 const router = express.Router();
-
-// Rate-limit login to 10 requests per 15 min
-const loginLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 10,
-  message: { error: 'Too many login attempts, please try again after 15 minutes' },
-  standardHeaders: true,
-  legacyHeaders: false,
-});
 
 // Multer memory storage (max 15MB, jpg/png/webp only)
 const upload = multer({
@@ -49,46 +39,96 @@ function generateSlug(text) {
 // Authentication Routes
 // -------------------------------------------------------------
 
-// POST /api/admin/login
-router.post('/login', loginLimiter, async (req, res) => {
+const limits = {
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  skipSuccessfulRequests: true,
+  message: { error: 'Too many login attempts, please try again later' },
+  standardHeaders: true,
+  legacyHeaders: false,
+};
+const byIp = rateLimit(limits);
+const byEmail = rateLimit({
+  ...limits,
+  skip: req => !normalizeEmail(req.body?.email),
+  keyGenerator: req => normalizeEmail(req.body.email),
+});
+const byAccount = rateLimit({ ...limits, keyGenerator: req => req.admin.sub });
+
+// The short lock also covers failures straddling a limiter window boundary.
+// Track unknown addresses identically. Expire entries even if they never retry.
+const failures = new Map();
+function failed(email) {
+  let state = failures.get(email);
+  if (!state) {
+    state = { count: 0, until: 0 };
+    failures.set(email, state);
+    state.timer = setTimeout(() => failures.delete(email), limits.windowMs).unref();
+  }
+  if (++state.count >= 5) {
+    state.until = Date.now() + 90_000;
+    clearTimeout(state.timer);
+    state.timer = setTimeout(() => failures.delete(email), 90_000).unref();
+  }
+}
+let warnedEmpty = false;
+const invalid = res => res.status(401).json({ error: 'Invalid credentials' });
+
+router.post('/login', byIp, byEmail, async (req, res) => {
+  const email = normalizeEmail(req.body?.email);
+  const password = req.body?.password;
+  if (!email || typeof password !== 'string' || Buffer.byteLength(password) > 72) return invalid(res);
+  if (failures.get(email)?.until > Date.now()) return res.status(429).json(limits.message);
   try {
-    const { email, password } = req.body;
-    const adminEmail = process.env.ADMIN_EMAIL || 'admin@evakee.com';
-    const adminPass = process.env.ADMIN_PASSWORD || 'adminpassword123';
-    const jwtSecret = process.env.JWT_SECRET || 'evakee_super_secure_jwt_secret_key_2026';
-
-    if (!email || !password) {
-      return res.status(400).json({ error: 'Email and password required' });
+    const admin = await Admin.findOne({ email, role: 'admin' }).select('+passwordHash');
+    if (!await matches(admin, password)) {
+      failed(email);
+      if (!admin && !warnedEmpty && !(await Admin.exists({}))) {
+        if (!warnedEmpty) console.warn('No admin configured. Run npm run admin:create');
+        warnedEmpty = true;
+      }
+      return invalid(res);
     }
-
-    if (email.toLowerCase().trim() !== adminEmail.toLowerCase().trim()) {
-      return res.status(401).json({ error: 'Invalid credentials' });
+    if (!process.env.JWT_SECRET) {
+      console.error('Admin login requires JWT_SECRET');
+      return res.status(503).json({ error: 'Authentication unavailable' });
     }
-
-    // Hash or direct comparison (handles both hashed and plain text admin password)
-    const isMatch = adminPass.startsWith('$2')
-      ? await bcrypt.compare(password, adminPass)
-      : password === adminPass;
-
-    if (!isMatch) {
-      return res.status(401).json({ error: 'Invalid credentials' });
-    }
-
-    const token = jwt.sign({ email: adminEmail, isAdmin: true }, jwtSecret, {
-      expiresIn: '7d',
-    });
-
+    const token = issueToken(admin);
+    const result = await Admin.updateOne(
+      { _id: admin._id, tokenVersion: admin.tokenVersion, role: 'admin' },
+      { $currentDate: { lastLoginAt: true } }
+    );
+    if (!result.matchedCount) return invalid(res);
+    clearTimeout(failures.get(email)?.timer);
+    failures.delete(email);
+    warnedEmpty = false;
     res.cookie('admin_token', token, {
-      httpOnly: true,
-      sameSite: 'none',
-      secure: true,
-      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+      httpOnly: true, sameSite: 'none', secure: true, maxAge: 7 * 24 * 60 * 60 * 1000,
     });
+    res.json({ success: true, email: admin.email, token });
+  } catch {
+    console.error('Admin login unavailable');
+    res.status(503).json({ error: 'Authentication unavailable' });
+  }
+});
 
-    res.json({ success: true, email: adminEmail, token });
-  } catch (err) {
-    console.error('[Admin Login Error]:', err);
-    res.status(500).json({ error: 'Login failed' });
+router.post('/change-password', requireAdmin, byAccount, async (req, res) => {
+  const { currentPassword, newPassword } = req.body || {};
+  if (typeof currentPassword !== 'string' || Buffer.byteLength(currentPassword) > 72) return invalid(res);
+  if (!validPassword(newPassword)) {
+    return res.status(400).json({ error: 'Use at least 12 characters and at most 72 UTF-8 bytes' });
+  }
+  try {
+    const filter = { _id: req.admin.sub, role: 'admin', tokenVersion: req.admin.tokenVersion };
+    const admin = await Admin.findOne(filter).select('+passwordHash');
+    if (!await matches(admin, currentPassword)) return invalid(res);
+    const result = await Admin.updateOne(filter, {
+      $set: { passwordHash: await hashPassword(newPassword) }, $inc: { tokenVersion: 1 },
+    }, { runValidators: true });
+    if (!result.matchedCount) return invalid(res);
+    res.json({ success: true });
+  } catch {
+    res.status(503).json({ error: 'Password change unavailable' });
   }
 });
 
@@ -103,20 +143,11 @@ router.post('/logout', (req, res) => {
 });
 
 // GET /api/admin/me
-router.get('/me', (req, res) => {
+router.get('/me', async (req, res) => {
   try {
-    const token = req.cookies?.admin_token || req.headers.authorization?.replace(/^Bearer\s+/, '');
-    if (!token) {
-      return res.json({ user: null });
-    }
-    const secret = process.env.JWT_SECRET || 'evakee_super_secure_jwt_secret_key_2026';
-    const decoded = jwt.verify(token, secret);
-    if (!decoded || !decoded.isAdmin) {
-      return res.json({ user: null });
-    }
-    return res.json({ user: decoded });
-  } catch (err) {
-    return res.json({ user: null });
+    res.json({ user: await currentAdmin(req) });
+  } catch {
+    res.json({ user: null });
   }
 });
 

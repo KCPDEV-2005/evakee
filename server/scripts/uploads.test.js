@@ -9,7 +9,6 @@ import { spawn } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import dotenv from 'dotenv';
 import mongoose from 'mongoose';
-import jwt from 'jsonwebtoken';
 import express from 'express';
 import sharp from 'sharp';
 
@@ -59,6 +58,13 @@ test('admin upload lifecycle on disposable copies', async t => {
   process.env.JWT_SECRET = 'ephemeral-test-only';
   const load = name => import(pathToFileURL(path.join(dir, name)));
   const { default: router } = await load('routes/admin.js');
+  const { default: Admin, hashPassword } = await load('models/Admin.js');
+  const { issueToken } = await load('middleware/auth.js');
+  const admin = await Admin.create({
+    email: 'uploads@example.test',
+    passwordHash: await hashPassword(new mongoose.Types.ObjectId().toString()),
+  });
+  const token = issueToken(admin);
   const storage = await load('utils/storage.js');
   assert.equal(storage.root, uploads);
   const app = express();
@@ -69,7 +75,7 @@ test('admin upload lifecycle on disposable copies', async t => {
   await once(server, 'listening');
   const origin = 'http://127.0.0.1:' + server.address().port;
   async function api(method, route, data, status = 200) {
-    const headers = { Authorization: 'Bearer ' + jwt.sign({ isAdmin: true }, process.env.JWT_SECRET) };
+    const headers = { Authorization: 'Bearer ' + token };
     const form = data instanceof FormData;
     if (!form) headers['Content-Type'] = 'application/json';
     const res = await fetch(origin + '/api/admin/' + route, {
