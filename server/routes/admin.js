@@ -8,7 +8,8 @@ import Project from '../models/Project.js';
 import Inquiry from '../models/Inquiry.js';
 import SiteSetting from '../models/SiteSetting.js';
 import { requireAdmin } from '../middleware/auth.js';
-import { saveFile } from '../utils/storage.js';
+import { randomUUID } from 'node:crypto';
+import { saveFile, exclusive, changeProject } from '../utils/storage.js';
 
 const router = express.Router();
 
@@ -137,7 +138,7 @@ router.post('/upload', requireAdmin, upload.single('image'), async (req, res) =>
     const aspect = Number((origWidth / origHeight).toFixed(3));
 
     const timestamp = Date.now();
-    const baseName = `img_${timestamp}`;
+    const baseName = `img_${timestamp}_${randomUUID().replaceAll('-', '')}`;
 
     // Standard webp (800px wide)
     const buffer800 = await sharp(buffer)
@@ -232,7 +233,8 @@ router.post('/projects', requireAdmin, async (req, res) => {
       }));
     }
 
-    const created = await Project.create(data);
+    const project = new Project(data);
+    const created = await exclusive(() => changeProject(null, project, () => project.save()));
     res.status(201).json(created);
   } catch (err) {
     console.error('[Admin Create Project Error]:', err);
@@ -286,7 +288,16 @@ router.put('/projects/:id', requireAdmin, async (req, res) => {
       }));
     }
 
-    const updated = await Project.findByIdAndUpdate(id, data, { new: true });
+    const updated = await exclusive(async () => {
+      const project = await Project.findById(id);
+      if (!project) return null;
+      const before = project.toObject();
+      for (const key of Object.keys(data)) {
+        if (key.startsWith('$') || key.includes('.') || ['_id', '__v', 'createdAt', 'updatedAt'].includes(key)) continue;
+        if (Project.schema.pathType(key) !== 'adhocOrUndefined') project.set(key, data[key]);
+      }
+      return changeProject(before, project, () => project.save());
+    });
     if (!updated) {
       return res.status(404).json({ error: 'Project not found' });
     }
@@ -302,7 +313,11 @@ router.put('/projects/:id', requireAdmin, async (req, res) => {
 router.delete('/projects/:id', requireAdmin, async (req, res) => {
   try {
     const { id } = req.params;
-    const deleted = await Project.findByIdAndDelete(id);
+    const deleted = await exclusive(async () => {
+      const project = await Project.findById(id).lean();
+      if (!project) return null;
+      return changeProject(project, null, () => Project.findByIdAndDelete(id));
+    });
     if (!deleted) {
       return res.status(404).json({ error: 'Project not found' });
     }

@@ -14,7 +14,7 @@ export function LenisProvider({ children }) {
     // Check prefers-reduced-motion
     const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     if (mediaQuery.matches) {
-      console.log('[Lenis] Reduced motion preferred; Lenis smooth scroll disabled.');
+      // console.log('[Lenis] Reduced motion preferred; Lenis smooth scroll disabled.');
       return;
     }
 

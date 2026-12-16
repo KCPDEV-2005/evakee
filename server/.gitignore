@@ -1,5 +1,7 @@
 .env
 .env.example
 node_modules
+uploads/.temp/
+uploads/.storage-lock/
 dist
 dist-ssr

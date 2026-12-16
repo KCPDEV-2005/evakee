@@ -10,6 +10,7 @@ import helmet from 'helmet';
 import projectsRouter from './routes/projects.js';
 import adminRouter from './routes/admin.js';
 import inquiriesRouter from './routes/inquiries.js';
+import { preview, exclusive, expire } from './utils/storage.js';
 
 dotenv.config();
 
@@ -61,6 +62,8 @@ app.use(
   })
 );
 
+app.get('/uploads/:name', cors(), preview);
+
 // Routes
 app.use('/api/projects', projectsRouter);
 app.use('/api/admin', adminRouter);
@@ -73,6 +76,9 @@ app.get('/api/health', (req, res) => {
 async function start() {
   try {
     await mongoose.connect(MONGODB_URI);
+    const sweep = () => exclusive(expire).catch(error => console.error('[uploads] expiry failed', error));
+    sweep();
+    setInterval(sweep, 60 * 60 * 1000).unref();
     console.log(`[Database] Connected to MongoDB at ${MONGODB_URI}`);
 
     app.listen(PORT, () => {

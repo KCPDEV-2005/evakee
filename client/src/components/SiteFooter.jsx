@@ -146,7 +146,7 @@ export default function SiteFooter({ currentLang = 'en', variant = 'dark' }) {
         {/* Big Bottom Wordmark */}
         <div className="studio-footer__logo">
           <img
-            src="/brand/Asset 32@2x.png"
+            src="/brand/Asset 4@4x1.png"
             alt="evakee"
             className="studio-footer__wordmark-svg"
           />

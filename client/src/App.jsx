@@ -62,17 +62,17 @@ export default function App() {
   React.useEffect(() => {
     const logCanvases = () => {
       const canvases = Array.from(document.querySelectorAll('canvas'));
-      console.log(`[logCanvases] route: ${location.pathname} (${canvases.length} canvas${canvases.length === 1 ? '' : 'es'})`);
+      // console.log(`[logCanvases] route: ${location.pathname} (${canvases.length} canvas${canvases.length === 1 ? '' : 'es'})`);
       canvases.forEach((c, i) => {
         const style = window.getComputedStyle(c);
-        console.log(`  #${i + 1} scene: "${c.getAttribute('data-scene') || 'none'}"`, {
-          size: `${c.width}x${c.height} (${c.clientWidth}x${c.clientHeight}px)`,
-          className: c.className || '(no class)',
-          parent: c.parentElement?.tagName?.toLowerCase() || '(no parent)',
-          zIndex: style.zIndex,
-          display: style.display,
-          opacity: style.opacity,
-        });
+        // console.log(`  #${i + 1} scene: "${c.getAttribute('data-scene') || 'none'}"`, {
+        //   size: `${c.width}x${c.height} (${c.clientWidth}x${c.clientHeight}px)`,
+        //   className: c.className || '(no class)',
+        //   parent: c.parentElement?.tagName?.toLowerCase() || '(no parent)',
+        //   zIndex: style.zIndex,
+        //   display: style.display,
+        //   opacity: style.opacity,
+        // });
       });
       window.__canvases = canvases;
     };

@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "start": "node index.js",
-    "seed": "node seed.js"
+    "seed": "node seed.js",
+    "cleanup:uploads": "node scripts/cleanup-uploads.js",
+    "test:uploads": "node --test scripts/uploads.test.js"
   },
   "keywords": [],
   "author": "",

@@ -45,8 +45,8 @@ const vertexShader = `
       float t = uScrollDir >= 0.0 ? yN : 1.0 - yN;
       float halfPlaneW = max(uPlaneWidth * 0.5, 1.0);
       float s = 0.039 * w * abs(uBend) * smoothstep(0.12, 0.88, t);
-      // Plane center in X
-      float cx = modelMatrix[3][0];
+      // World X starts at the left edge of the viewport.
+      float cx = w * 0.5;
       pxX = cx + (pxX - cx) * (1.0 - s / halfPlaneW);
     } else {
       // Legacy model: symmetric about viewport center
@@ -274,7 +274,7 @@ export default function ProjectDetail() {
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReducedMotion) {
-      console.log('[ProjectDetail] prefers-reduced-motion active, using native images');
+      // console.log('[ProjectDetail] prefers-reduced-motion active, using native images');
       setIsWebGLSupported(false);
       return;
     }
@@ -529,7 +529,7 @@ export default function ProjectDetail() {
             })(),
           })),
         };
-        console.log('[ProjectDetail 1s log]', JSON.stringify(info, null, 2));
+        // console.log('[ProjectDetail 1s log]', JSON.stringify(info, null, 2));
       }, 1000);
     }
 
@@ -585,7 +585,7 @@ export default function ProjectDetail() {
         const nowMs = performance.now();
         if (nowMs - lastLogTime >= 1000) {
           lastLogTime = nowMs;
-          console.log('[bend]', v, uBend, planeEntries.length, window.scrollY);
+          // console.log('[bend]', v, uBend, planeEntries.length, window.scrollY);
         }
       }
 

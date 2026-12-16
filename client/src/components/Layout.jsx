@@ -122,7 +122,7 @@ export default function Layout({ children, currentLang }) {
       <nav className="nav">
         <Link to={`/${currentLang}`} onClick={handleLogoClick} className="nav__logo" data-hover="">
           <img
-            src="/brand/evakee-wordmark-white.png"
+            src="/brand/Evakee_wordmark_2.svg"
             alt="evakee"
             height="22"
             style={{ display: 'block', height: '22px', width: 'auto' }}
@@ -175,7 +175,7 @@ export default function Layout({ children, currentLang }) {
             data-hover=""
           >
             <img
-              src="/brand/evakee-wordmark-white.png"
+              src="/brand/Evakee_wordmark_2.svg"
               alt="evakee"
               height="20"
               style={{ display: 'block', height: '20px', width: 'auto' }}

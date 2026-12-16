@@ -229,6 +229,18 @@ export default function Contacts() {
     let boost = 0;
     let dir = 1;
     let currentRotY = REST_Y;
+    let targetCursorX = 0;
+    let targetCursorY = 0;
+    let cursorRotX = 0;
+    let cursorRotY = 0;
+
+    const handleMouseMove = (e) => {
+      const nx = (e.clientX / Math.max(window.innerWidth, 1)) * 2 - 1;
+      const ny = (e.clientY / Math.max(window.innerHeight, 1)) * 2 - 1;
+      targetCursorY = nx * 0.45;
+      targetCursorX = ny * 0.28;
+    };
+    window.addEventListener('mousemove', handleMouseMove, { passive: true });
 
     const animate = (now) => {
       if (destroyed) return;
@@ -258,8 +270,11 @@ export default function Contacts() {
       const slowTiltX = REST_X + Math.sin(now * 0.001) * 0.06;
       const slowTiltZ = REST_Z + Math.cos(now * 0.0008) * 0.04;
 
-      letterGroup.rotation.x = slowTiltX;
-      letterGroup.rotation.y = currentRotY;
+      cursorRotX += (targetCursorX - cursorRotX) * 0.06;
+      cursorRotY += (targetCursorY - cursorRotY) * 0.06;
+
+      letterGroup.rotation.x = slowTiltX + cursorRotX;
+      letterGroup.rotation.y = currentRotY + cursorRotY;
       letterGroup.rotation.z = slowTiltZ;
 
       // Subtle vertical float
@@ -286,6 +301,7 @@ export default function Contacts() {
       destroyed = true;
       cancelAnimationFrame(animId);
       window.removeEventListener('resize', handleResize);
+      window.removeEventListener('mousemove', handleMouseMove);
       brandEnv.dispose();
       geometries.forEach((g) => g.dispose());
       chromeMat.dispose();
