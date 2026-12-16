@@ -28,5 +28,8 @@ build/
 /*.md
 !/README.md
 
+# Uploaded files
+server/uploads/
+
 # Environment example files
 .env.example
