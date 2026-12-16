@@ -20,7 +20,11 @@ const __dirname = path.dirname(__filename);
 const app = express();
 app.set('trust proxy', 1);
 const PORT = process.env.PORT || 5001;
-const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/k95_portfolio';
+const MONGODB_URI = process.env.MONGODB_URI;
+
+if (!MONGODB_URI) {
+  throw new Error('MONGODB_URI environment variable is missing');
+}
 
 // Security headers with relaxed cross-origin resource policy for served static assets
 app.use(
@@ -29,20 +33,36 @@ app.use(
     contentSecurityPolicy: false,
   })
 );
+
+const allowedOrigins = [
+  'http://localhost:5173',
+  'http://localhost:4173',
+  'https://evakee.com',
+  'https://www.evakee.com',
+  'https://final-teal-dogfish-32.hostingersite.com',
+];
+
 app.use(
   cors({
-    origin: true,
+    origin(origin, callback) {
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+
+      return callback(new Error('Not allowed by CORS'));
+    },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'Accept', 'Origin'],
+    allowedHeaders: [
+      'Content-Type',
+      'Authorization',
+      'X-Requested-With',
+      'Accept',
+      'Origin',
+    ],
   })
 );
-// app.use(
-//   cors({
-//     origin: true,
-//     credentials: true,
-//   })
-// );
+
 
 app.use(cookieParser());
 app.use(express.json());
@@ -79,7 +99,7 @@ async function start() {
     const sweep = () => exclusive(expire).catch(error => console.error('[uploads] expiry failed', error));
     sweep();
     setInterval(sweep, 60 * 60 * 1000).unref();
-    console.log(`[Database] Connected to MongoDB at ${MONGODB_URI}`);
+   console.log('[Database] MongoDB connected successfully');
 
     app.listen(PORT, () => {
       console.log(`[Server] Running on http://localhost:${PORT}`);
