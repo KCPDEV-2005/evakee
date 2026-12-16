@@ -23,3 +23,10 @@ build/
 /analysis/
 /client/screenshots/
 /client/test-results/
+
+# Local development documentation
+/*.md
+!/README.md
+
+# Environment example files
+.env.example
