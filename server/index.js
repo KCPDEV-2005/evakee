@@ -40,6 +40,7 @@ const allowedOrigins = [
   'https://evakee.com',
   'https://www.evakee.com',
   'https://final-teal-dogfish-32.hostingersite.com',
+  'https://actual-lightyellow-leopard-20.hostingersite.com',
 ];
 
 app.use(
