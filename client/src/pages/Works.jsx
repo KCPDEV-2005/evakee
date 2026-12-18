@@ -2,11 +2,12 @@ import React, { useEffect, useState, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 import WorksScene3D from '../components/WorksScene3D';
 import WorksListView from '../components/WorksListView';
-import API_BASE from '../config/api';
+import API_BASE, { watchPublicProjects } from '../config/api';
 import { useSeo } from '../hooks/useSeo';
 
 export default function Works() {
   const { lang = 'en' } = useParams();
+  const [counts, setCounts] = useState(null);
   const [projects, setProjects] = useState([]);
   const [allowedFilterCats, setAllowedFilterCats] = useState(null);
   const [filter, setFilter] = useState('ALL');
@@ -20,10 +21,10 @@ export default function Works() {
   });
 
   useEffect(() => {
-    fetch(`${API_BASE}/projects?lang=${lang}`)
-      .then((res) => res.json())
-      .then((data) => setProjects(data))
-      .catch((err) => console.error(err));
+    const stop = watchPublicProjects(lang, (data) => {
+      setProjects(data.projects);
+      setCounts(data.counts);
+    });
 
     fetch(`${API_BASE}/projects/filter-categories`)
       .then((res) => res.json())
@@ -33,43 +34,14 @@ export default function Works() {
         }
       })
       .catch(() => {});
+    return stop;
   }, [lang]);
 
-  // Build category options dynamically from loaded projects (no hardcoded list or counts)
   const filterCategories = useMemo(() => {
-    const map = new Map();
-    map.set('ALL', {
-      slug: 'ALL',
-      label: lang === 'it' ? 'TUTTI' : 'ALL',
-      count: projects.length,
-    });
-
-    projects.forEach((p) => {
-      if (!Array.isArray(p.category)) return;
-      const seenInProject = new Set();
-      p.category.forEach((rawCat) => {
-        const name = typeof rawCat === 'string' ? rawCat.trim() : '';
-        if (!name) return;
-        const slug = name.toUpperCase();
-        if (seenInProject.has(slug)) return;
-        seenInProject.add(slug);
-
-        if (!map.has(slug)) {
-          map.set(slug, { slug, label: name, count: 0 });
-        }
-        map.get(slug).count += 1;
-      });
-    });
-
-    return Array.from(map.values()).filter((c) => {
-      if (c.slug === 'ALL') return true;
-      if (c.count <= 0) return false;
-      if (Array.isArray(allowedFilterCats)) {
-        return allowedFilterCats.includes(c.slug);
-      }
-      return true;
-    });
-  }, [projects, lang, allowedFilterCats]);
+    const all = { slug: 'ALL', label: lang === 'it' ? 'TUTTI' : 'ALL', count: counts?.total };
+    const categories = counts?.categories || [];
+    return [all, ...categories.filter(c => !allowedFilterCats || allowedFilterCats.includes(c.slug))];
+  }, [counts, lang, allowedFilterCats]);
 
   useEffect(() => {
     if (!filterCategories.some((c) => c.slug === filter)) {
@@ -176,7 +148,7 @@ export default function Works() {
               >
                 <span className="works-filter__dot" aria-hidden="true" />
                 <span>
-                  {label} <sup>({count})</sup>
+                  {label} {count != null && <sup>({count})</sup>}
                 </span>
               </button>
             );

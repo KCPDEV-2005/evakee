@@ -1,6 +1,8 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useLayoutEffect, useRef } from 'react';
 import * as THREE from 'three';
-import { useParams } from 'react-router-dom';
+import { renderWhileVisible } from '../three/renderWhileVisible';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useLocation, useParams } from 'react-router-dom';
 import { gsap } from 'gsap';
 import SiteFooter from '../components/SiteFooter';
 import ContactInquiryForm from '../components/ContactInquiryForm';
@@ -25,15 +27,44 @@ export default function Contacts() {
     path: `/${lang}/contacts`,
   });
 
+  const { key } = useLocation();
+  useLayoutEffect(() => {
+    const restoration = 'auto';
+    history.scrollRestoration = 'manual';
+    const reset = () => {
+      // PageTransition stops Lenis during exit. Its normal scrollTo is ignored.
+      window.__lenis?.scrollTo(0, { immediate: true, force: true });
+      window.scrollTo(0, 0);
+    };
+    let frame;
+    const enter = () => {
+      cancelAnimationFrame(frame);
+      reset(); // Before the first visible paint, including plain footer links.
+      frame = requestAnimationFrame(() => {
+        reset();
+        frame = requestAnimationFrame(() => {
+          reset();
+          window.__lenis?.resize();
+          ScrollTrigger.refresh();
+        });
+      });
+    };
+    const restore = (event) => { if (event.persisted) enter(); };
+    enter();
+    window.addEventListener('pageshow', restore);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('pageshow', restore);
+      history.scrollRestoration = restoration;
+    };
+  }, [key]);
+
   useContentReveal(pageContainerRef);
 
   // 1. Kinetic 3D Letter & Procedural Chrome Envelope Scene
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-
-    let destroyed = false;
-    let animId;
 
     const scene = new THREE.Scene();
     scene.background = null;
@@ -243,8 +274,6 @@ export default function Contacts() {
     window.addEventListener('mousemove', handleMouseMove, { passive: true });
 
     const animate = (now) => {
-      if (destroyed) return;
-      animId = requestAnimationFrame(animate);
 
       const dt = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
@@ -284,7 +313,7 @@ export default function Contacts() {
       renderer.render(scene, camera);
     };
 
-    animId = requestAnimationFrame(animate);
+    const stopRendering = renderWhileVisible(canvas, animate);
 
     const handleResize = () => {
       const w = window.innerWidth;
@@ -298,14 +327,15 @@ export default function Contacts() {
     window.addEventListener('resize', handleResize);
 
     return () => {
-      destroyed = true;
-      cancelAnimationFrame(animId);
+      stopRendering();
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('mousemove', handleMouseMove);
       brandEnv.dispose();
       geometries.forEach((g) => g.dispose());
       chromeMat.dispose();
       renderer.dispose();
+      // StrictMode can reuse this React-owned canvas during effect replay.
+      if (!canvas.isConnected) renderer.forceContextLoss();
     };
   }, []);
 
@@ -335,7 +365,11 @@ export default function Contacts() {
     };
 
     window.addEventListener('mousemove', handleMouseMove, { passive: true });
-    return () => window.removeEventListener('mousemove', handleMouseMove);
+    return () => {
+      window.removeEventListener('mousemove', handleMouseMove);
+      xTo.tween.kill();
+      yTo.tween.kill();
+    };
   }, []);
 
   const heroTitle = lang === 'it' ? 'CONTATTI' : 'CONTACT';

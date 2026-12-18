@@ -139,7 +139,7 @@ function ConceptEditor({ blocks, onChange, lang }) {
                 id={`concept-vis-${bi}`}
                 checked={block.visible !== false}
                 onChange={(e) => updateBlock(bi, { visible: e.target.checked })}
-                style={{ width: 'auto', accentColor: 'var(--red)', cursor: 'pointer' }}
+                style={{ width: 'auto', accentColor: 'var(--accent)', cursor: 'pointer' }}
               />
               <label htmlFor={`concept-vis-${bi}`} style={{ marginBottom: 0, fontSize: 12, cursor: 'pointer', whiteSpace: 'nowrap', userSelect: 'none' }}>
                 Show on project page
@@ -392,12 +392,12 @@ export default function ProjectFormPage() {
               <div className="field">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
                   <label style={{ marginBottom: 0 }}>Roles</label>
-                  <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginBottom: 0, fontSize: 12, cursor: 'pointer', userSelect: 'none', color: 'var(--text-muted, #aaa)' }}>
+                  <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginBottom: 0, fontSize: 12, cursor: 'pointer', userSelect: 'none', color: 'var(--muted)' }}>
                     <input
                       type="checkbox"
                       checked={form.showRoles !== false}
                       onChange={(e) => patch('showRoles', e.target.checked)}
-                      style={{ width: 'auto', accentColor: 'var(--red)', cursor: 'pointer' }}
+                      style={{ width: 'auto', accentColor: 'var(--accent)', cursor: 'pointer' }}
                     />
                     Show on project page
                   </label>
@@ -435,12 +435,12 @@ export default function ProjectFormPage() {
             <div className="adm-section">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
                 <div className="adm-section-title" style={{ marginBottom: 0 }}>INFO paragraph</div>
-                <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginBottom: 0, fontSize: 12, cursor: 'pointer', userSelect: 'none', color: 'var(--text-muted, #aaa)' }}>
+                <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginBottom: 0, fontSize: 12, cursor: 'pointer', userSelect: 'none', color: 'var(--muted)' }}>
                   <input
                     type="checkbox"
                     checked={form.showInfo !== false}
                     onChange={(e) => patch('showInfo', e.target.checked)}
-                    style={{ width: 'auto', accentColor: 'var(--red)', cursor: 'pointer' }}
+                    style={{ width: 'auto', accentColor: 'var(--accent)', cursor: 'pointer' }}
                   />
                   Show on project page
                 </label>
@@ -504,7 +504,7 @@ export default function ProjectFormPage() {
                   id="featured-cb"
                   checked={form.featured}
                   onChange={(e) => patch('featured', e.target.checked)}
-                  style={{ width: 'auto', accentColor: 'var(--red)' }}
+                  style={{ width: 'auto', accentColor: 'var(--accent)' }}
                 />
                 <label htmlFor="featured-cb" style={{ marginBottom: 0, cursor: 'pointer' }}>
                   Featured project (shown prominently on home)

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
+import { renderWhileVisible } from '../three/renderWhileVisible';
 import { setupBrandEnvironment, createBrandMaterial } from '../three/brandEnv.js';
 
 export default function AboutElement3D() {
@@ -8,9 +9,6 @@ export default function AboutElement3D() {
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
-
-    let destroyed = false;
-    let animId = null;
 
     const w = container.clientWidth || window.innerWidth;
     const h = container.clientHeight || window.innerHeight;
@@ -88,8 +86,6 @@ export default function AboutElement3D() {
 
     let t = 0;
     const animate = () => {
-      if (destroyed) return;
-      animId = requestAnimationFrame(animate);
       t += 0.012;
       group.rotation.y += (targetRotY + Math.sin(t) * 0.22 - group.rotation.y) * 0.06;
       group.rotation.x += (targetRotX + Math.cos(t * 0.7) * 0.12 - group.rotation.x) * 0.06;
@@ -99,11 +95,10 @@ export default function AboutElement3D() {
       innerMesh.rotation.x += 0.006;
       renderer.render(scene, camera);
     };
-    animId = requestAnimationFrame(animate);
+    const stopRendering = renderWhileVisible(canvas, animate);
 
     return () => {
-      destroyed = true;
-      if (animId) cancelAnimationFrame(animId);
+      stopRendering();
       window.removeEventListener('mousemove', onMouseMove);
       window.removeEventListener('resize', onResize);
       outerGeo.dispose();
@@ -111,6 +106,7 @@ export default function AboutElement3D() {
       mat.dispose();
       brandEnv.dispose();
       renderer.dispose();
+      renderer.forceContextLoss();
       if (container.contains(canvas)) {
         container.removeChild(canvas);
       }

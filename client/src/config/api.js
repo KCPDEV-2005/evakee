@@ -65,6 +65,37 @@ export function imageUrl(path) {
   return MEDIA_BASE_URL ? `${MEDIA_BASE_URL}${cleanPath}` : cleanPath;
 }
 
+// Same-origin admin tabs signal successful writes. A restored page may have
+// missed a message while suspended, so fetch a fresh snapshot on restoration.
+export function watchPublicProjects(lang, receive) {
+  let pending;
+  const refresh = async () => {
+    pending?.abort();
+    pending = new AbortController();
+    const { signal } = pending;
+    try {
+      const res = await fetch(`${API_BASE}/projects?lang=${lang}&includeCounts=1`, {
+        cache: 'no-store', signal,
+      });
+      if (!res.ok) throw new Error('Could not load public projects');
+      const data = await res.json();
+      if (!signal.aborted) receive(data);
+    } catch (error) {
+      if (!signal.aborted) console.error(error);
+    }
+  };
+  const restored = event => { if (event.persisted) refresh(); };
+  const changed = event => { if (event.key === 'public-projects-changed') refresh(); };
+  window.addEventListener('pageshow', restored);
+  window.addEventListener('storage', changed);
+  refresh();
+  return () => {
+    pending?.abort();
+    window.removeEventListener('pageshow', restored);
+    window.removeEventListener('storage', changed);
+  };
+}
+
 export default API_BASE;
 
 

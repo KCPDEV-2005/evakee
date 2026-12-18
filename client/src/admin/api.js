@@ -15,6 +15,13 @@ async function request(path, opts = {}) {
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+  if (['POST', 'PUT', 'DELETE'].includes(opts.method) && path.startsWith('/api/admin/projects')) {
+    try {
+      localStorage.setItem('public-projects-changed', String(Date.now()));
+    } catch {
+      // A browser storage restriction must never turn a successful save into an error.
+    }
+  }
   return data;
 }
 

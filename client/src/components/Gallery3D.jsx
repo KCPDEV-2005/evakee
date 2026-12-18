@@ -110,7 +110,7 @@ const Gallery3D = forwardRef(function Gallery3D({ projects = [], mode = 'rings',
   const startTransitionRef = useRef(startProjectTransition);
   startTransitionRef.current = startProjectTransition;
 
-  const { navigateWithTransition } = usePageTransition() || {};
+  const { navigateWithTransition, isNavigating, beginNavigation, homeCanvas } = usePageTransition();
   const navigateWithTransitionRef = useRef(navigateWithTransition);
   navigateWithTransitionRef.current = navigateWithTransition;
 
@@ -187,6 +187,8 @@ const Gallery3D = forwardRef(function Gallery3D({ projects = [], mode = 'rings',
       }
     }
 
+    homeCanvas.current = canvas;
+    if (isNavigating.current) canvas.style.pointerEvents = 'none';
     window.__webglRendererInfo = renderer.info;
 
     const handleContextLost = (event) => {
@@ -520,8 +522,7 @@ const Gallery3D = forwardRef(function Gallery3D({ projects = [], mode = 'rings',
     let lastTime = 0;
     let totalElapsed = 0;
     let lastHoveredTime = -1000; // for hover slowdown grace period (0.12s)
-    let isTransitionLocked = false;
-    let transitionTween = null;
+    let fadeTimer;
 
     // Release velocity mode check (?vel=new opts into rolling window; default is legacy single-event)
     const urlParamsObj = new URLSearchParams(window.location.search);
@@ -533,7 +534,7 @@ const Gallery3D = forwardRef(function Gallery3D({ projects = [], mode = 'rings',
 
     // Wheel Scroll
     const handleWheel = (e) => {
-      if (isTransitionLocked) return;
+      if (isNavigating.current) return;
       markUserActive();
       pendingWheelDeltaY += e.deltaY;
     };
@@ -549,31 +550,21 @@ const Gallery3D = forwardRef(function Gallery3D({ projects = [], mode = 'rings',
     // Rolling window history for smooth release velocity (80-100ms)
     const touchHistory = [];
 
-    // UI blocked element cache to eliminate layout thrash on touchmove
-    const blockedRects = { nav: null, pill: null, footer: null };
-    const updateBlockedRects = () => {
-      const navEl = document.querySelector('.nav');
-      if (navEl) blockedRects.nav = navEl.getBoundingClientRect();
-      const pill = document.querySelector('.toggle-pill');
-      if (pill) blockedRects.pill = pill.getBoundingClientRect();
-      const footer = document.querySelector('.home-footer');
-      if (footer) blockedRects.footer = footer.getBoundingClientRect();
-    };
-    updateBlockedRects();
-
-    const isElementBlocked = (cx, cy) => {
-      const { nav, pill, footer } = blockedRects;
-      if (nav && cx >= nav.left && cx <= nav.right && cy >= nav.top && cy <= nav.bottom) return true;
-      if (pill && cx >= pill.left && cx <= pill.right && cy >= pill.top && cy <= pill.bottom) return true;
-      if (footer && cx >= footer.left && cx <= footer.right && cy >= footer.top && cy <= footer.bottom) return true;
-      return false;
+    const overCanvas = (x, y) =>
+      !isNavigating.current && document.elementFromPoint(x, y) === canvas;
+    let touchId = null;
+    const cancelTouch = () => {
+      touchId = null;
+      isTouchDragging = false;
+      touchHistory.length = 0;
     };
 
     const handleTouchStart = (e) => {
-      if (isTransitionLocked) return;
+      if (isNavigating.current) return;
       if (e.touches.length > 0) {
         const t = e.touches[0];
-        if (isElementBlocked(t.clientX, t.clientY)) return;
+        if (e.target !== canvas || e.touches.length !== 1 || !overCanvas(t.clientX, t.clientY)) return cancelTouch();
+        touchId = t.identifier;
         touchStartX = t.clientX;
         touchStartY = t.clientY;
         touchPrevY = touchStartY;
@@ -586,10 +577,10 @@ const Gallery3D = forwardRef(function Gallery3D({ projects = [], mode = 'rings',
     };
 
     const handleTouchMove = (e) => {
-      if (isTransitionLocked) return;
+      if (isNavigating.current) return;
       if (e.touches.length > 0) {
         const t = e.touches[0];
-        if (isElementBlocked(t.clientX, t.clientY)) return;
+        if (t.identifier !== touchId || !overCanvas(t.clientX, t.clientY)) return cancelTouch();
 
         const totalDist = Math.hypot(t.clientX - touchStartX, t.clientY - touchStartY);
         if (!isTouchDragging && totalDist <= ER_TOUCH) {
@@ -618,20 +609,15 @@ const Gallery3D = forwardRef(function Gallery3D({ projects = [], mode = 'rings',
     };
 
     const handleTouchEnd = (e) => {
-      if (isTransitionLocked) return;
+      if (isNavigating.current) return;
+      const end = e.changedTouches?.[0];
+      if (!end || end.identifier !== touchId || !overCanvas(end.clientX, end.clientY)) return cancelTouch();
+      touchId = null;
       if (!isTouchDragging) {
-        // Tap on mobile card
-        const t = e.changedTouches?.[0];
-        if (t && !isElementBlocked(t.clientX, t.clientY)) {
-          const rect = renderer.domElement.getBoundingClientRect();
-          const normX = ((t.clientX - rect.left) / rect.width) * 2 - 1;
-          const normY = -((t.clientY - rect.top) / rect.height) * 2 + 1;
-          raycaster.setFromCamera(new THREE.Vector2(normX, normY), camera);
-          const intersects = raycaster.intersectObjects(allCards, false);
-          if (intersects.length > 0) {
-            triggerProjectOpen(intersects[0].object);
-            return;
-          }
+        const hit = hitAt(end.clientX, end.clientY);
+        if (hit) {
+          triggerProjectOpen(hit);
+          return;
         }
       }
 
@@ -654,9 +640,11 @@ const Gallery3D = forwardRef(function Gallery3D({ projects = [], mode = 'rings',
     };
 
     window.addEventListener('wheel', handleWheel, { passive: true });
-    window.addEventListener('touchstart', handleTouchStart, { passive: true });
-    window.addEventListener('touchmove', handleTouchMove, { passive: false });
-    window.addEventListener('touchend', handleTouchEnd, { passive: true });
+    canvas.addEventListener('touchstart', handleTouchStart, { passive: true });
+    canvas.addEventListener('touchmove', handleTouchMove, { passive: false });
+    canvas.addEventListener('touchend', handleTouchEnd, { passive: true });
+
+    canvas.addEventListener('touchcancel', cancelTouch);
 
     // 8. Raycaster & Pointer Hover
     const raycaster = new THREE.Raycaster();
@@ -667,7 +655,19 @@ const Gallery3D = forwardRef(function Gallery3D({ projects = [], mode = 'rings',
     let lastPointerClientX = -200;
     let lastPointerClientY = -200;
 
+    const clearHover = () => {
+      pointerMoved = false;
+      lastPointerClientX = lastPointerClientY = -200;
+      lastHoveredTime = -1000;
+      spinScaleRef.current = 1;
+      if (!currentHoveredMesh) return;
+      currentHoveredMesh = null;
+      setHoveredProject(null);
+      document.dispatchEvent(new CustomEvent('mesh-hover', { detail: false }));
+    };
+
     const handleMouseMove = (e) => {
+      if (e.target !== canvas || !overCanvas(e.clientX, e.clientY)) return clearHover();
       mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
       mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
       lastPointerClientX = e.clientX;
@@ -676,7 +676,7 @@ const Gallery3D = forwardRef(function Gallery3D({ projects = [], mode = 'rings',
     };
 
     const triggerProjectOpen = (mesh) => {
-      if (!mesh || !mesh.userData?.slug || isTransitionLocked) return;
+      if (!mesh || !mesh.userData?.slug || isNavigating.current) return;
       const hit = mesh;
       const slug = hit.userData.slug;
       const tex = hit.material?.uniforms?.uTexture?.value;
@@ -684,105 +684,100 @@ const Gallery3D = forwardRef(function Gallery3D({ projects = [], mode = 'rings',
         ? tex.image.width / tex.image.height
         : 0.737;
 
-      // On phone (<= 767px), use the standard page-to-page transition instead of desktop 3D card-to-hero
-      if (window.innerWidth <= 767) {
-        if (navigateWithTransitionRef.current) {
-          navigateWithTransitionRef.current(`/${currentLang}/projects/${slug}`);
-        } else {
-          navigate(`/${currentLang}/projects/${slug}`);
-        }
+      // The shared router handles the phone transition and instant desktop fallbacks.
+      if (window.innerWidth <= 767 || !startTransitionRef.current || !tex ||
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        navigateWithTransitionRef.current('/' + currentLang + '/projects/' + slug);
         return;
       }
 
-      if (startTransitionRef.current && tex) {
-        const cfg = PROJECT_OPEN || ANIMATIONS.transition;
+      const cfg = PROJECT_OPEN || ANIMATIONS.transition;
+      if (!beginNavigation()) return;
+      currentHoveredMesh = null;
+      setHoveredProject(null);
+      if (labelRef.current) {
+        labelRef.current.style.opacity = '0';
+        labelRef.current.style.display = 'none';
+      }
+      document.dispatchEvent(new CustomEvent('mesh-hover', { detail: false }));
 
-        // prefers-reduced-motion: instant navigate
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          navigate(`/${currentLang}/projects/${slug}`);
-          return;
-        }
+      // Project the 4 corners of the clicked mesh to screen pixels
+      const halfW = layout.panelW * 0.5;
+      const halfH = layout.panelH * 0.5;
+      const localCorners = [
+        new THREE.Vector3(-halfW, halfH, 0),
+        new THREE.Vector3(halfW, halfH, 0),
+        new THREE.Vector3(halfW, -halfH, 0),
+        new THREE.Vector3(-halfW, -halfH, 0),
+      ];
+      hit.updateWorldMatrix(true, false);
+      const corners = localCorners.map((pt) => {
+        const wp = pt.clone().applyMatrix4(hit.matrixWorld);
+        const proj = wp.project(camera);
+        return {
+          x: ((proj.x + 1) * 0.5) * window.innerWidth,
+          y: ((-proj.y + 1) * 0.5) * window.innerHeight,
+        };
+      });
 
-        isTransitionLocked = true;
-        currentHoveredMesh = null;
-        setHoveredProject(null);
-        if (labelRef.current) {
-          labelRef.current.style.opacity = '0';
-          labelRef.current.style.display = 'none';
-        }
-        document.dispatchEvent(new CustomEvent('mesh-hover', { detail: false }));
+      // Hide clicked mesh — overlay takes over in same frame
+      hit.visible = false;
 
-        // Project the 4 corners of the clicked mesh to screen pixels
-        const halfW = layout.panelW * 0.5;
-        const halfH = layout.panelH * 0.5;
-        const localCorners = [
-          new THREE.Vector3(-halfW, halfH, 0),
-          new THREE.Vector3(halfW, halfH, 0),
-          new THREE.Vector3(halfW, -halfH, 0),
-          new THREE.Vector3(-halfW, -halfH, 0),
-        ];
-        hit.updateWorldMatrix(true, false);
-        const corners = localCorners.map((pt) => {
-          const wp = pt.clone().applyMatrix4(hit.matrixWorld);
-          const proj = wp.project(camera);
-          return {
-            x: ((proj.x + 1) * 0.5) * window.innerWidth,
-            y: ((-proj.y + 1) * 0.5) * window.innerHeight,
-          };
-        });
-
-        // Hide clicked mesh — overlay takes over in same frame
-        hit.visible = false;
-
-        // Fade all OTHER cards (power1.inOut, starting immediately)
-        allCards.forEach((c) => {
-          if (c !== hit && c.material?.uniforms?.uOpacity) {
-            gsap.to(c.material.uniforms.uOpacity, {
-              value: 0,
-              duration: cfg.fadeOtherDuration,
-              ease: cfg.fadeOtherEase || 'power1.inOut',
-            });
-          }
-        });
-
-        // Fade center 3D symbol
-        if (symbolMat) {
-          symbolMat.transparent = true;
-          gsap.to(symbolMat, {
-            opacity: 0,
-            duration: cfg.fadeSymbolDuration,
-            ease: cfg.fadeSymbolEase || 'power2.out',
+      // Fade all OTHER cards (power1.inOut, starting immediately)
+      allCards.forEach((c) => {
+        if (c !== hit && c.material?.uniforms?.uOpacity) {
+          gsap.to(c.material.uniforms.uOpacity, {
+            value: 0,
+            duration: cfg.fadeOtherDuration,
+            ease: cfg.fadeOtherEase || 'power1.inOut',
           });
         }
+      });
 
-        preloadProjectAssets(hit.userData);
-
-        startTransitionRef.current({
-          slug,
-          corners,
-          coverTex: tex,
-          aspect: imgAspect,
-          lang: currentLang,
-          projectData: hit.userData,
-          navigate,
+      // Fade center 3D symbol
+      if (symbolMat) {
+        symbolMat.transparent = true;
+        gsap.to(symbolMat, {
+          opacity: 0,
+          duration: cfg.fadeSymbolDuration,
+          ease: cfg.fadeSymbolEase || 'power2.out',
         });
-
-        // Stop home GL once fade is done (~0.45 s), free GPU
-        setTimeout(() => { isRendering = false; }, (cfg.fadeOtherDuration ?? 0.45) * 1000 + 400);
-      } else {
-        navigate(`/${currentLang}/projects/${slug}`);
       }
+
+      preloadProjectAssets(hit.userData);
+
+      startTransitionRef.current({
+        slug,
+        corners,
+        coverTex: tex,
+        aspect: imgAspect,
+        lang: currentLang,
+        projectData: hit.userData,
+        navigate,
+      });
+
+      // Stop home GL once fade is done (~0.45 s), free GPU
+      clearTimeout(fadeTimer);
+      fadeTimer = setTimeout(() => { isRendering = false; }, (cfg.fadeOtherDuration ?? 0.45) * 1000 + 400);
     };
 
-    const handleClick = () => {
-      if (isTransitionLocked) return;
-      if (currentHoveredMesh && currentHoveredMesh.userData?.slug) {
-        triggerProjectOpen(currentHoveredMesh);
-      }
+    function hitAt(x, y) {
+      const rect = canvas.getBoundingClientRect();
+      mouse.set((x - rect.left) / rect.width * 2 - 1, 1 - (y - rect.top) / rect.height * 2);
+      raycaster.setFromCamera(mouse, camera);
+      return raycaster.intersectObjects(allCards, false)[0]?.object;
+    }
+
+    const handleClick = (event) => {
+      // touchend already handles taps. Never activate a stale hover target.
+      if (event.pointerType === 'touch' || event.sourceCapabilities?.firesTouchEvents ||
+          event.target !== canvas || !overCanvas(event.clientX, event.clientY)) return;
+      triggerProjectOpen(hitAt(event.clientX, event.clientY));
     };
 
-    window.addEventListener('mousemove', handleMouseMove, { passive: true });
-    window.addEventListener('click', handleClick);
+    canvas.addEventListener('pointerleave', clearHover);
+    canvas.addEventListener('mousemove', handleMouseMove, { passive: true });
+    canvas.addEventListener('click', handleClick);
 
     // 9. Resize Handling: ResizeObserver on container with 100ms debounce
     // Only resize when width changes or height changes by more than 120px (ignores mobile address bar collapses)
@@ -838,7 +833,7 @@ const Gallery3D = forwardRef(function Gallery3D({ projects = [], mode = 'rings',
     let startTime = 0;
     const handleTransitionStart = () => {
       // Stop rendering the old scene once its fade ends
-      setTimeout(() => {
+      fadeTimer = setTimeout(() => {
         isRendering = false;
       }, 850);
     };
@@ -865,7 +860,7 @@ const Gallery3D = forwardRef(function Gallery3D({ projects = [], mode = 'rings',
       totalElapsed += dt;
 
       // Idle texture pre-upload: upload 1 texture to GPU per frame during idle periods
-      if (!isUserActive && !isTransitionLocked && uploadQueue.length > 0) {
+      if (!isUserActive && !isNavigating.current && uploadQueue.length > 0) {
         const texToUpload = uploadQueue.shift();
         if (texToUpload && renderer) {
           renderer.initTexture(texToUpload);
@@ -906,7 +901,7 @@ const Gallery3D = forwardRef(function Gallery3D({ projects = [], mode = 'rings',
         lastHoveredTime = totalElapsed;
       }
       const isCardHovered = Boolean(currentHoveredMesh) || (totalElapsed - lastHoveredTime < HOVER_SLOW.releaseDelay);
-      const isInteracting = isTouchDragging || isUserActive || isTransitionLocked || pendingWheelDeltaY !== 0 || pendingTouchDeltaY !== 0;
+      const isInteracting = isTouchDragging || isUserActive || isNavigating.current || pendingWheelDeltaY !== 0 || pendingTouchDeltaY !== 0;
       const targetScale = (!isInteracting && isCardHovered) ? HOVER_SLOW.scale : 1.0;
 
       const isSlowing = targetScale < spinScaleRef.current;
@@ -915,7 +910,7 @@ const Gallery3D = forwardRef(function Gallery3D({ projects = [], mode = 'rings',
       const damp = 1 - Math.pow(1 - f, dt * 60);
       spinScaleRef.current += (targetScale - spinScaleRef.current) * damp;
 
-      if (!isTransitionLocked) {
+      if (!isNavigating.current) {
         L *= Math.pow(0.92, dt * 60);
         Te += (0.08 * spinScaleRef.current + L) * dt;
 
@@ -930,7 +925,7 @@ const Gallery3D = forwardRef(function Gallery3D({ projects = [], mode = 'rings',
       const totalH = ROWS * layout.rowSpacing;
       for (let i = 0; i < ringGroups.length; i++) {
         const grp = ringGroups[i];
-        if (!isTransitionLocked) grp.position.y -= velocity;
+        if (!isNavigating.current) grp.position.y -= velocity;
         if (grp.position.y > totalH / 2 + layout.rowSpacing) {
           grp.position.y -= totalH;
         }
@@ -979,7 +974,8 @@ const Gallery3D = forwardRef(function Gallery3D({ projects = [], mode = 'rings',
       }
 
       // Raycasting for cards hover: at most once per frame, only when pointer or cards moved
-      if (canHover && (pointerMoved || isCardsMoving)) {
+      if (canHover && lastPointerClientX >= 0 && !overCanvas(lastPointerClientX, lastPointerClientY)) clearHover();
+      if (canHover && lastPointerClientX >= 0 && (pointerMoved || isCardsMoving)) {
         pointerMoved = false;
         raycaster.setFromCamera(mouse, camera);
         const intersects = raycaster.intersectObjects(allCards, false);
@@ -1013,14 +1009,18 @@ const Gallery3D = forwardRef(function Gallery3D({ projects = [], mode = 'rings',
 
     return () => {
       destroyed = true;
+      homeCanvas.current = null;
       gsap.ticker.remove(onTick);
 
       window.removeEventListener('wheel', handleWheel);
-      window.removeEventListener('touchstart', handleTouchStart);
-      window.removeEventListener('touchmove', handleTouchMove);
-      window.removeEventListener('touchend', handleTouchEnd);
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('click', handleClick);
+      canvas.removeEventListener('touchstart', handleTouchStart);
+      canvas.removeEventListener('touchmove', handleTouchMove);
+      canvas.removeEventListener('touchend', handleTouchEnd);
+      canvas.removeEventListener('mousemove', handleMouseMove);
+      canvas.removeEventListener('pointerleave', clearHover);
+      canvas.removeEventListener('touchcancel', cancelTouch);
+      clearTimeout(fadeTimer);
+      canvas.removeEventListener('click', handleClick);
       clearTimeout(resizeTimer);
       clearTimeout(userActiveTimer);
       resizeObserver.disconnect();
@@ -1063,7 +1063,7 @@ const Gallery3D = forwardRef(function Gallery3D({ projects = [], mode = 'rings',
         container.removeChild(canvas);
       }
     };
-  }, [projects, currentLang, navigate]);
+  }, [projects, currentLang, navigate, isNavigating, beginNavigation, homeCanvas]);
 
   return (
     <div className="gallery-canvas-wrapper">

@@ -7,7 +7,7 @@
   --surface: #1a1a1a;
   --surface2: #242424;
   --border: #2e2e2e;
-  --red: #e63329;
+  --red: 	#006dff;
   --red-dim: rgba(230, 51, 41, 0.15);
   --text: #f0f0f0;
   --muted: #888;
@@ -83,7 +83,7 @@ body { background: var(--bg); color: var(--text); font-family: 'Inter', system-u
 .btn-primary:hover { background: #c72a21; border-color: #c72a21; }
 .btn-ghost { background: transparent; color: var(--muted); border-color: var(--border); }
 .btn-ghost:hover { color: var(--text); border-color: var(--muted); }
-.btn-danger { background: transparent; color: var(--red); border-color: var(--red); }
+.btn-danger { background: transparent; color: #ff0000; border-color: #ff0000; }
 .btn-danger:hover { background: var(--red-dim); }
 .btn-sm { padding: 5px 10px; font-size: 12px; }
 .btn:disabled { opacity: 0.4; pointer-events: none; }
@@ -415,9 +415,9 @@ body { background: var(--bg); color: var(--text); font-family: 'Inter', system-u
 }
 
 .adm-status-select.status-new {
-  background: color-mix(in srgb, var(--accent, #BFD16A) 15%, transparent);
-  color: #ff6b6b;
-  border-color: color-mix(in srgb, var(--accent, #BFD16A) 40%, transparent);
+  background: rgba(244, 67, 54, 0.15);
+  color: #e57373;
+  border-color: rgba(244, 67, 54, 0.4);
 }
 
 .adm-status-select.status-contacted {

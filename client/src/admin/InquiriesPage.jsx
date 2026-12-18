@@ -365,7 +365,7 @@ export default function InquiriesPage() {
                 <div>
                   <label>Email</label>
                   <p>
-                    <a href={`mailto:${selectedInquiry.email}`} style={{ color: 'var(--accent, #BFD16A)' }}>
+                    <a href={`mailto:${selectedInquiry.email}`} style={{ color: 'var(--accent-rim)' }}>
                       {selectedInquiry.email}
                     </a>
                   </p>

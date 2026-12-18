@@ -4,13 +4,46 @@ import SiteSetting from '../models/SiteSetting.js';
 import { flattenProject } from '../utils/flatten.js';
 
 const router = express.Router();
+const published = { status: 'published' };
 
 // GET /api/projects?lang=
 router.get('/', async (req, res) => {
   try {
     const { lang = 'en' } = req.query;
     // Public routes return only status 'published'
-    const projects = await Project.find({ status: 'published' }).sort({ order: 1 });
+    if (req.query.includeCounts === '1') {
+      // Count the same documents returned by this read, even during admin writes.
+      const [result] = await Project.aggregate([
+        { $match: published },
+        { $sort: { order: 1 } },
+        { $facet: {
+          projects: [{ $match: {} }],
+          totals: [{ $group: {
+            _id: null,
+            total: { $sum: 1 },
+            selected: { $sum: { $cond: [{ $eq: ['$featured', true] }, 1, 0] } },
+          } }],
+        } },
+      ]);
+      const { total = 0, selected = 0 } = result.totals[0] || {};
+      const categories = new Map();
+      for (const project of result.projects) {
+        const seen = new Set();
+        for (const raw of project.category || []) {
+          const label = typeof raw === 'string' ? raw.trim() : '';
+          const slug = label.toUpperCase();
+          if (!slug || slug === 'ALL' || seen.has(slug)) continue;
+          seen.add(slug);
+          if (!categories.has(slug)) categories.set(slug, { slug, label, count: 0 });
+          categories.get(slug).count++;
+        }
+      }
+      return res.set('Cache-Control', 'no-store').json({
+        projects: result.projects.map(p => flattenProject(p, lang)),
+        counts: { total, selected, categories: [...categories.values()] },
+      });
+    }
+    const projects = await Project.find(published).sort({ order: 1 });
     const flattened = projects.map((p) => flattenProject(p, lang));
     res.json(flattened);
   } catch (error) {

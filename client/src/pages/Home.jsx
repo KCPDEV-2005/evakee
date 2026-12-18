@@ -3,7 +3,7 @@ import { useParams } from 'react-router-dom';
 import TogglePill from '../components/TogglePill';
 import HomeFooter from '../components/HomeFooter';
 import Gallery3D from '../components/Gallery3D';
-import API_BASE from '../config/api';
+import { watchPublicProjects } from '../config/api';
 import { useSeo } from '../hooks/useSeo';
 
 let cachedHomeProjects = null;
@@ -11,6 +11,7 @@ let cachedHomeProjects = null;
 export default function Home() {
   const { lang = 'en' } = useParams();
   const [galleryMode, setGalleryMode] = useState('rings');
+  const [counts, setCounts] = useState(null);
   const [projects, setProjects] = useState(cachedHomeProjects || []);
 
   useSeo({
@@ -19,17 +20,11 @@ export default function Home() {
     path: `/${lang}`,
   });
 
-  useEffect(() => {
-    fetch(`${API_BASE}/projects?lang=${lang}`)
-      .then((res) => res.json())
-      .then((data) => {
-        cachedHomeProjects = data;
-        setProjects(data);
-      })
-      .catch((err) => {
-        console.error('Failed to load projects for gallery:', err);
-      });
-  }, [lang]);
+  useEffect(() => watchPublicProjects(lang, (data) => {
+    cachedHomeProjects = data.projects;
+    setProjects(data.projects);
+    setCounts(data.counts);
+  }), [lang]);
 
   useEffect(() => {
     document.documentElement.classList.add('gallery-locked');
@@ -57,7 +52,7 @@ export default function Home() {
       />
 
       {/* 3-Column Home Footer */}
-      <HomeFooter currentLang={lang} totalWorks={20} selectedCount={12} />
+      <HomeFooter currentLang={lang} totalWorks={counts?.total} selectedCount={counts?.selected} />
     </div>
   );
 }

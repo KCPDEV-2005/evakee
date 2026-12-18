@@ -97,7 +97,7 @@ function SocialIcons() {
 export default function Layout({ children, currentLang }) {
   const location = useLocation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const { navigateWithTransition } = usePageTransition();
+  const { navigateWithTransition, isNavigating } = usePageTransition();
 
   // Strip lang prefix to allow language switching on current page
   const pathWithoutLang = location.pathname.replace(/^\/(en|it)/, '') || '';
@@ -117,7 +117,12 @@ export default function Layout({ children, currentLang }) {
   };
 
   return (
-    <div className="layout-root">
+    <div className="layout-root" onClickCapture={(event) => {
+      if (isNavigating.current && event.target.closest('a, button, [role="button"], [data-ui]')) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    }}>
       {/* Primary Navigation */}
       <nav className="nav">
         <Link to={`/${currentLang}`} onClick={handleLogoClick} className="nav__logo" data-hover="">

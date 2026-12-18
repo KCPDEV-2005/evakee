@@ -16,17 +16,55 @@ export function PageTransitionProvider({ children }) {
   const navigate = useNavigate();
   const location = useLocation();
   const [isTransitioning, setIsTransitioning] = useState(false);
-  const containerRef = useRef(null);
+  // Synchronous across React handlers and native canvas events, including the
+  // interval before the project overlay pushes its route.
+  const isNavigating = useRef(false);
+  const homeCanvas = useRef(null);
+  const instantDestination = useRef(null);
+  const beginNavigation = React.useCallback(() => {
+    if (isNavigating.current) return false;
+    isNavigating.current = true;
+    if (homeCanvas.current) homeCanvas.current.style.pointerEvents = 'none';
+    setIsTransitioning(true);
+    return true;
+  }, []);
+  const finish = React.useCallback(() => {
+    instantDestination.current = null;
+    isNavigating.current = false;
+    if (homeCanvas.current) homeCanvas.current.style.pointerEvents = '';
+    setIsTransitioning(false);
+  }, []);
+
+  React.useLayoutEffect(() => {
+    if (instantDestination.current === location.pathname) finish();
+  }, [location.pathname, finish]);
+
+  useEffect(() => {
+    // A browser can restore the incoming history entry before React commits.
+    const onPop = () => {
+      if (!/\/contacts\/?$/.test(window.location.pathname)) return;
+      history.scrollRestoration = 'manual';
+      window.__lenis?.scrollTo(0, { immediate: true, force: true });
+      window.scrollTo(0, 0);
+    };
+    window.addEventListener('popstate', onPop, true);
+    window.addEventListener('project-transition-complete', finish);
+    return () => {
+      window.removeEventListener('popstate', onPop, true);
+      window.removeEventListener('project-transition-complete', finish);
+    };
+  }, [finish]);
 
   const navigateWithTransition = (to) => {
     // A same-route click does nothing
     if (to === location.pathname || to === location.pathname + location.search) return;
     // Ignore clicks during an active transition
-    if (isTransitioning) return;
+    if (!beginNavigation()) return;
 
     // Project-open transitions are handled separately on desktop by WORKS_TO_PROJECT or home transition
     const isProjectOpen = to.includes('/projects/') && window.innerWidth > 767;
     if (isProjectOpen) {
+      instantDestination.current = to.split(/[?#]/)[0];
       navigate(to);
       return;
     }
@@ -42,16 +80,16 @@ export function PageTransitionProvider({ children }) {
             if (window.__lenis) window.__lenis.scrollTo(0, { immediate: true });
             else window.scrollTo(0, 0);
             navigate(to);
-            gsap.to(containerEl, { opacity: 1, duration: PAGE_TRANSITION.reducedDuration });
+            gsap.to(containerEl, { opacity: 1, duration: PAGE_TRANSITION.reducedDuration, onComplete: finish });
           },
         });
       } else {
         navigate(to);
+        finish();
       }
       return;
     }
 
-    setIsTransitioning(true);
     // Stop Lenis and pointer-events
     if (window.__lenis) window.__lenis.stop();
     if (containerEl) {
@@ -90,7 +128,7 @@ export function PageTransitionProvider({ children }) {
                     newContainerEl.style.pointerEvents = 'auto';
                   }
                   if (window.__lenis) window.__lenis.start();
-                  setIsTransitioning(false);
+                  finish();
                 },
               }
             );
@@ -99,12 +137,12 @@ export function PageTransitionProvider({ children }) {
       });
     } else {
       navigate(to);
-      setIsTransitioning(false);
+      finish();
     }
   };
 
   return (
-    <PageTransitionContext.Provider value={{ navigateWithTransition, isTransitioning }}>
+    <PageTransitionContext.Provider value={{ navigateWithTransition, isTransitioning, isNavigating, beginNavigation, homeCanvas }}>
       {children}
     </PageTransitionContext.Provider>
   );
