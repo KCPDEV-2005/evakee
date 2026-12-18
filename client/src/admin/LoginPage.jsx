@@ -27,8 +27,12 @@ export default function LoginPage() {
   return (
     <div className="login-wrap">
       <form className="login-card" onSubmit={handleSubmit}>
-        <div className="login-logo">EVA<span>KEE</span></div>
-        <div className="login-sub">Admin panel — sign in to continue</div>
+        {/* <div className="login-logo">EVA<span>KEE</span></div> */}
+        <div className="login-logo">
+  <img src="/brand/Evakee_wordmark_2.svg" alt="Evakee" />
+</div>
+
+        <div className="login-sub">Sign in to your admin panel.</div>
         {error && <div className="login-error">{error}</div>}
         <div className="field">
           <label>Email</label>
